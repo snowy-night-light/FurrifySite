@@ -85,6 +85,15 @@ describe('DashboardLibrariesService removals', () => {
             .toEqual({phase: 'running', parts: [LibraryContent.BOOKS, LibraryContent.TAGS]});
     });
 
+    it('reports a successful delete to the caller (so its dialog can close)', () => {
+        const events: string[] = [];
+        service.delete('l1').subscribe({next: () => events.push('next'), complete: () => events.push('complete')});
+        http.expectOne(r => r.method === 'DELETE').flush(null, {status: 202, statusText: 'Accepted'});
+        flushList([{id: 'l1', scheduledForRemoval: true}]);
+        expect(events).toEqual(['next', 'complete']);
+        flushList([{id: 'l1', scheduledForRemoval: true}]);
+    });
+
     it('labels a just-sent clear as clearing before the flags arrive', () => {
         service.clear('l1', [LibraryContent.ARTISTS]).subscribe();
         expect(service.removalState({id: 'l1'})).toEqual({phase: 'scheduled', parts: [LibraryContent.ARTISTS]});

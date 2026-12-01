@@ -113,6 +113,7 @@ export class ModalDialogComponent<RETURN_TYPE, DATA> {
                         });
                     }
                 },
+                complete: () => this.isSaving.set(false),
                 error: (err) => {
                     this.isSaving.set(false);
                     const message = err?.error?.message || err?.message || this.translate.instant('ui.modal.saveFailed');

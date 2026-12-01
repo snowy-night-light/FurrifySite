@@ -70,16 +70,33 @@ export class DashboardLibrariesComponent implements OnInit {
     private previouslyRemoving: ReadonlySet<string> = new Set();
 
     /**
-     * Counts libraries not counted yet (first visit, new ones), recounts removing ones on every poll so the numbers
-     * drop as content goes, and once more when a removal finishes.
+     * Libraries seen being deleted (a removal that clears no particular parts). Remembered rather than read from the
+     * current state: right after the deletion finishes the library can briefly still be listed without its removal
+     * flags, and counting it then fails with "not found".
+     */
+    private readonly deletedLibraryIds = new Set<string>();
+
+    private isBeingDeleted(library: LibraryDTO): boolean {
+        if (!library.id) return false;
+        const removal = this.removalState(library);
+        if (removal && removal.parts.length === 0) this.deletedLibraryIds.add(library.id);
+        return this.deletedLibraryIds.has(library.id);
+    }
+
+    /**
+     * Counts libraries not counted yet (first visit, new ones), recounts ones being cleared on every poll so the
+     * numbers drop as content goes, and once more when clearing finishes. Libraries being deleted are skipped:
+     * they keep their last counts until they disappear from the list.
      */
     private readonly countLoader = effect(() => {
         const libs = this.libraries();
         const removing = this.removingIds();
         untracked(() => {
             const known = this.counts();
-            const ids = libs.map(l => l.id!).filter(id =>
-                id && (!(id in known) || removing.has(id) || this.previouslyRemoving.has(id)));
+            const ids = libs
+                .filter(library => library.id && !this.isBeingDeleted(library))
+                .map(library => library.id!)
+                .filter(id => !(id in known) || removing.has(id) || this.previouslyRemoving.has(id));
             this.previouslyRemoving = removing;
             if (ids.length) this.librariesService.loadCounts(ids);
         });
@@ -104,7 +121,9 @@ export class DashboardLibrariesComponent implements OnInit {
 
     refresh() {
         this.librariesService.refresh();
-        this.librariesService.loadCounts(this.libraries().map(l => l.id!).filter(Boolean));
+        this.librariesService.loadCounts(this.libraries()
+            .filter(library => library.id && !this.isBeingDeleted(library))
+            .map(library => library.id!));
     }
 
     openCreate() {
@@ -151,6 +170,7 @@ export class DashboardLibrariesComponent implements OnInit {
 
     onDelete = (library: LibraryDTO): Observable<boolean> => {
         if (!library.id) return of(false);
+        this.deletedLibraryIds.add(library.id);
         const viewingDeleted = this.router.url.startsWith(`/dashboard/${library.id}/`);
         return this.librariesService.delete(library.id).pipe(
             map(() => {
