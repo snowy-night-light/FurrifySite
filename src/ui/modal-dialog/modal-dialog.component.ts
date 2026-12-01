@@ -52,6 +52,7 @@ export class ModalDialogComponent<RETURN_TYPE, DATA> {
         if (container && componentClass) {
             container.clear();
             this.componentRef = container.createComponent(componentClass);
+            (this.componentRef.location.nativeElement as HTMLElement).classList.add('block');
             if (this.data()) {
                 this.componentRef.setInput('data', this.data());
             }

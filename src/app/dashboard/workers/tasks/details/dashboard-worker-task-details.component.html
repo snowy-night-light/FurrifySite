@@ -13,7 +13,7 @@
             <ui-refresh-button id="refreshTaskBtn" [isRefreshing]="isLoading()" (refresh)="refresh()"></ui-refresh-button>
             @if (task(); as currentTask) {
                 @if (currentTask.status === WorkStatus.NOT_STARTED || currentTask.status === WorkStatus.IN_PROGRESS) {
-                    <button type="button" class="btn btn-outline btn-error btn-sm" [disabled]="isCancelling()" (click)="cancel(currentTask)">
+                    <button type="button" class="cancel-task-btn btn btn-outline btn-error btn-sm" [disabled]="isCancelling()" (click)="cancel(currentTask)">
                         @if (isCancelling()) {
                             <span class="loading loading-spinner loading-sm"></span>
                         } @else {
@@ -154,7 +154,7 @@
                                     <div>
                                         <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.sourceBookId' | translate }}</div>
                                         <div class="font-mono text-sm break-all flex items-center gap-2">
-                                            <a (click)="navigateToBook(currentTask.sourceBookReferenceId)" class="link link-primary cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1">
+                                            <a (click)="navigateToBook(currentTask.sourceBookReferenceId)" class="task-book-link link link-primary cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1">
                                                 {{ currentTask.sourceBookReferenceId }}
                                                 <i class="bi bi-box-arrow-up-right text-xs"></i>
                                             </a>

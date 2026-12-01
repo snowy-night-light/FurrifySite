@@ -18,7 +18,7 @@
             <div class="card-body items-center text-center py-12">
                 <i class="bi bi-folder-plus text-5xl text-base-content/20"></i>
                 <p class="text-base-content/60">{{ 'app.dashboard.libraries.noLibraries' | translate }}</p>
-                <button class="btn btn-primary mt-2" (click)="openCreate()">
+                <button class="add-first-library-btn btn btn-primary mt-2" (click)="openCreate()">
                     <i class="bi bi-plus-lg"></i> {{ 'app.dashboard.libraries.addFirstLibrary' | translate }}
                 </button>
             </div>
@@ -41,7 +41,7 @@
                                 }
                             </div>
                             @if (removal) {
-                                <span class="badge badge-sm gap-1 shrink-0"
+                                <span class="library-removal-badge badge badge-sm gap-1 shrink-0"
                                       [class.badge-warning]="removal.phase === 'running'" [class.badge-ghost]="removal.phase === 'scheduled'"
                                       [title]="'app.dashboard.libraries.removingHint' | translate">
                                     @if (removal.phase === 'running') {
@@ -52,7 +52,7 @@
                                     {{ removalLabelKey(removal) | translate }}
                                 </span>
                             } @else {
-                                <button class="btn btn-sm btn-ghost btn-square" [title]="'app.dashboard.libraries.edit' | translate" (click)="openEdit(library)">
+                                <button class="edit-library-btn btn btn-sm btn-ghost btn-square" [title]="'app.dashboard.libraries.edit' | translate" (click)="openEdit(library)">
                                     <i class="bi bi-pencil"></i>
                                 </button>
                             }

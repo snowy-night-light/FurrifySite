@@ -3,7 +3,7 @@
 
         <!-- Back Navigation + chapter actions -->
         <div class="-mb-2 mt-2 flex flex-wrap items-center justify-between gap-2">
-            <button class="btn btn-ghost px-2 text-base-content/70 hover:text-base-content text-base font-semibold max-w-full min-w-0 justify-start" routerLink="../../">
+            <button class="back-to-book-btn btn btn-ghost px-2 text-base-content/70 hover:text-base-content text-base font-semibold max-w-full min-w-0 justify-start" routerLink="../../">
                 <i class="bi bi-arrow-left text-xl shrink-0"></i>
                 <span class="truncate">{{ 'app.dashboard.books.chapter.backTo' | translate }} {{ book()?.title || 'book' }}</span>
             </button>
@@ -28,14 +28,14 @@
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
                     <ui-refresh-button [isRefreshing]="isVersionsFetching()" (refresh)="refreshVersions()"></ui-refresh-button>
                     <span class="font-semibold text-base-content/70">{{ 'app.dashboard.books.chapter.version' | translate }}:</span>
-                    <select class="select select-bordered select-sm w-auto min-w-36 max-w-full" [ngModel]="selectedVersionId()" (ngModelChange)="pickVersion($event)">
+                    <select class="version-select select select-bordered select-sm w-auto min-w-36 max-w-full" [ngModel]="selectedVersionId()" (ngModelChange)="pickVersion($event)">
                         @for (v of sortedVersions(); track v.id) {
                             <option [value]="v.id">v{{ v.chapterVersion }} ({{ v.contentUpdatedAt | date:'shortDate' }})</option>
                         }
                     </select>
 
                     @if (sortedVersions().length > 1) {
-                        <button class="btn" [class.btn-primary]="compareMode()" (click)="toggleCompareMode()">
+                        <button class="compare-versions-btn btn" [class.btn-primary]="compareMode()" (click)="toggleCompareMode()">
                             <i class="bi bi-arrow-left-right"></i> {{ 'app.dashboard.books.chapter.compare' | translate }}
                         </button>
                     }
@@ -44,7 +44,7 @@
                 @if (compareMode()) {
                     <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-base-200 px-3 py-1.5 rounded-lg max-w-full">
                         <span class="font-semibold text-base-content/70 text-xs uppercase tracking-wider">{{ 'app.dashboard.books.chapter.compareWith' | translate }}:</span>
-                        <select class="select select-bordered select-sm bg-base-100 w-auto min-w-36 max-w-full" [ngModel]="compareVersionId()" (ngModelChange)="compareVersionId.set($event)">
+                        <select class="compare-version-select select select-bordered select-sm bg-base-100 w-auto min-w-36 max-w-full" [ngModel]="compareVersionId()" (ngModelChange)="compareVersionId.set($event)">
                             @for (v of sortedVersions(); track v.id) {
                                 <option [value]="v.id" [disabled]="v.id === selectedVersionId()">v{{ v.chapterVersion }} ({{ v.contentUpdatedAt | date:'shortDate' }})</option>
                             }

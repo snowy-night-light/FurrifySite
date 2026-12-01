@@ -1,7 +1,7 @@
 @if (book(); as b) {
     <div class="w-full flex flex-col gap-6 pb-12">
         <div class="-mb-2">
-            <button class="btn btn-ghost px-2 text-base-content/70 hover:text-base-content text-base font-semibold" routerLink="../" queryParamsHandling="preserve">
+            <button class="back-to-books-btn btn btn-ghost px-2 text-base-content/70 hover:text-base-content text-base font-semibold" routerLink="../" queryParamsHandling="preserve">
                 <i class="bi bi-arrow-left text-xl"></i> {{ 'app.dashboard.books.details.backToBooks' | translate }}
             </button>
         </div>
@@ -39,7 +39,7 @@
                 <div class="card-body p-4 sm:p-6 md:p-8 flex flex-col justify-between min-w-0">
                     <div>
                         <div class="flex flex-col xl:flex-row justify-between items-start gap-4 mb-6 xl:mb-2">
-                            <h1 class="text-2xl sm:text-3xl font-bold flex flex-wrap items-center gap-3 break-words [overflow-wrap:anywhere] min-w-0">
+                            <h1 class="book-title text-2xl sm:text-3xl font-bold flex flex-wrap items-center gap-3 break-words [overflow-wrap:anywhere] min-w-0">
                                 {{ b.title }}
                                 @switch (b.rating) {
                                     @case ('SAFE') {
@@ -82,11 +82,11 @@
 
                                 @if (bookFormats().length > 0) {
                                     <div class="dropdown sm:dropdown-end">
-                                        <div tabindex="0" role="button" class="btn btn-primary sm:m-1 shrink-0"><i class="bi bi-download"></i> {{ 'app.dashboard.books.details.download' | translate }}</div>
+                                        <div tabindex="0" role="button" class="download-btn btn btn-primary sm:m-1 shrink-0"><i class="bi bi-download"></i> {{ 'app.dashboard.books.details.download' | translate }}</div>
                                         <ul tabindex="0" class="dropdown-content z-1 menu p-2 shadow-2xl bg-base-200 rounded-box w-52 border-2 border-base-300">
                                             @for (format of bookFormats(); track format.key) {
                                                 <li>
-                                                    <a (click)="downloadFormat(format.key, format.value)">
+                                                    <a class="download-format-btn" (click)="downloadFormat(format.key, format.value)">
                                                         @if (isDownloadingFormat() === format.key) {
                                                             <span class="loading loading-spinner loading-sm text-primary"></span>
                                                         } @else {
@@ -385,7 +385,7 @@
                         </thead>
                         <tbody>
                             @for (chapter of chapters(); track chapter.id) {
-                                <tr class="hover:bg-base-200/30 transition-colors cursor-pointer" [routerLink]="['chapters', chapter.id]">
+                                <tr class="chapter-row hover:bg-base-200/30 transition-colors cursor-pointer" [routerLink]="['chapters', chapter.id]">
                                     <td class="font-semibold break-words [overflow-wrap:anywhere]">{{ chapter.title }}</td>
                                     <td class="text-base-content/70 text-sm hidden sm:table-cell">{{ chapter.publishDate | date:'mediumDate' }}</td>
                                     <td class="text-right text-base-content/70 font-mono text-sm">{{ chapter.currentNumberOfWords | number }}</td>
@@ -393,7 +393,7 @@
                                         <span class="badge badge-sm badge-ghost">{{ chapter.versionsCount || 0 }}</span>
                                     </td>
                                     <td class="text-right whitespace-nowrap">
-                                        <button class="btn btn-ghost btn-sm btn-square" [title]="'app.dashboard.books.editor.editChapter' | translate"
+                                        <button class="edit-chapter-row-btn btn btn-ghost btn-sm btn-square" [title]="'app.dashboard.books.editor.editChapter' | translate"
                                                 (click)="openEditChapterModal($event, chapter)">
                                             <i class="bi bi-pencil"></i>
                                         </button>
@@ -409,7 +409,7 @@
                                 <i class="bi bi-info-circle"></i>
                                 {{ 'app.dashboard.books.details.chaptersLimited' | translate:{ shown: (chapters().length | number), total: (totalChapters() | number) } }}
                             </span>
-                            <button class="btn btn-outline btn-sm max-sm:w-full" (click)="loadMoreChapters()" [disabled]="isLoadingMoreChapters()">
+                            <button class="load-more-chapters-btn btn btn-outline btn-sm max-sm:w-full" (click)="loadMoreChapters()" [disabled]="isLoadingMoreChapters()">
                                 @if (isLoadingMoreChapters()) {
                                     <span class="loading loading-spinner loading-xs"></span>
                                 } @else {

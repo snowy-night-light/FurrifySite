@@ -4,7 +4,7 @@
 
 <ng-template #taskRow let-task let-meta="meta" let-metaTitle="metaTitle">
     <a [routerLink]="getTaskRoute(task)" (click)="closeDropdown($event)"
-       class="group flex items-center gap-3 px-4 py-2 hover:bg-base-200/60 transition-colors"
+       class="worker-task-row group flex items-center gap-3 px-4 py-2 hover:bg-base-200/60 transition-colors"
        [class.bg-error/5]="task.status === WorkStatus.FAILED">
         <span class="w-5 text-center shrink-0">
             @if (task.status === WorkStatus.IN_PROGRESS) {
@@ -32,7 +32,7 @@
             <span class="text-xs text-base-content/50 shrink-0 tabular-nums" [title]="metaTitle ?? ''">{{ meta }}</span>
         }
         @if (isActive(task)) {
-            <button type="button" class="btn btn-ghost btn-sm sm:btn-xs btn-circle text-error shrink-0 sm:opacity-60 group-hover:opacity-100" [title]="('app.workers.dropdown.cancelTask' | translate)"
+            <button type="button" class="cancel-worker-task-btn btn btn-ghost btn-sm sm:btn-xs btn-circle text-error shrink-0 sm:opacity-60 group-hover:opacity-100" [title]="('app.workers.dropdown.cancelTask' | translate)"
                     [disabled]="isCancelling(task)" (click)="cancel($event, task)">
                 @if (isCancelling(task)) {
                     <span class="loading loading-spinner loading-xs"></span>
@@ -150,6 +150,6 @@
     <div class="h-3"></div>
 
     <div class="sticky bottom-0 z-10 bg-base-100 border-t border-base-content/10 p-2 text-center shadow-[0_-10px_10px_-10px_rgba(0,0,0,0.1)]">
-        <a [routerLink]="['/dashboard/workers/tasks']" (click)="closeDropdown($event)" class="btn btn-sm btn-ghost w-full">{{ 'app.workers.dropdown.viewAll' | translate }}</a>
+        <a [routerLink]="['/dashboard/workers/tasks']" (click)="closeDropdown($event)" class="view-all-tasks-btn btn btn-sm btn-ghost w-full">{{ 'app.workers.dropdown.viewAll' | translate }}</a>
     </div>
 </section>

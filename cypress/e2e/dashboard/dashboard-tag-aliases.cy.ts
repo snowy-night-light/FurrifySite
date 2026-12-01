@@ -38,7 +38,7 @@ describe('Dashboard tag aliases', () => {
         cy.intercept(
             {
                 method: 'DELETE',
-                url: '**storage/v1/tags/aliases/7f000101-a02f-109d-81a0-2f00b5390000**',
+                url: '**/storage/v1/tags/aliases/7f000101-a02f-109d-81a0-2f00b5390000**',
             },
             { statusCode: 200 }
         ).as('removeAlias');
@@ -82,7 +82,7 @@ describe('Dashboard tag aliases', () => {
         cy.intercept(
             {
                 method: 'PATCH',
-                url: '**storage/v1/tags/aliases/7f000101-a02f-109d-81a0-2f00b5390000**',
+                url: '**/storage/v1/tags/aliases/7f000101-a02f-109d-81a0-2f00b5390000**',
             },
             { statusCode: 200, fixture: 'dashboard/get-updated-tag-alias.json' }
         ).as('patchAlias');

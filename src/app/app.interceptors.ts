@@ -36,5 +36,5 @@ export const provideBearerTokenConfig = (): Provider => ({
     useValue: [urlCondition]
 });
 
-const isCypress = typeof window !== 'undefined' && 'Cypress' in window;
+export const isCypress = typeof window !== 'undefined' && 'Cypress' in window;
 export const appInterceptors: readonly HttpInterceptorFn[] = isCypress ? [] : [includeBearerTokenInterceptor];
