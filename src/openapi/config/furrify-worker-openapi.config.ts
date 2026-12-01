@@ -3,7 +3,7 @@ import { GeneratorConfig } from "ng-openapi";
 import { ImplementsInterfacesPlugin } from "../plugins/implements-interfaces.plugin.ts";
 
 const config: GeneratorConfig = {
-    input: "./docs/furrify-worker.json",
+    input: "./docs/worker.json",
     output: "../generated/worker",
     clientName: "Worker",
     options: {
