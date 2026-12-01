@@ -71,7 +71,7 @@ export class DashboardLibrariesService {
             if (!(id in this.counts())) {
                 this.counts.update(c => ({...c, [id]: undefined}));
             }
-            this.statisticsEndpointDataSet.sendRequest(() => this.libraryService.statistics(id)).pipe(
+            this.statisticsEndpointDataSet.sendRequest(() => this.libraryService.statistics(id), {quiet: true}).pipe(
                 catchError(() => of(null))
             ).subscribe(stats => this.counts.update(c => ({...c, [id]: stats})));
         }

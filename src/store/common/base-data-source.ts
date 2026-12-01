@@ -1,6 +1,6 @@
 import {computed, Signal, signal} from '@angular/core';
 import {defer, Observable, Subject} from 'rxjs';
-import {finalize, takeUntil} from 'rxjs/operators';
+import {finalize, takeUntil, tap} from 'rxjs/operators';
 
 export abstract class BaseDataSource {
     /**
@@ -11,6 +11,8 @@ export abstract class BaseDataSource {
     /** The one list read whose result goes into the data signal; never more than one at a time. */
     private readonly exclusiveReadInFlight = signal<boolean>(false);
     private readonly cancelExclusiveRead$ = new Subject<void>();
+    /** Identifies the latest exclusive read, so only it may clear the loading flag. */
+    private latestExclusiveRead = 0;
 
     protected readonly isFetching = computed(() => this.pendingRequests() > 0 || this.exclusiveReadInFlight());
 
@@ -34,21 +36,26 @@ export abstract class BaseDataSource {
      */
     protected trackExclusive<T>(): (source: Observable<T>) => Observable<T> {
         return (source: Observable<T>) => defer(() => {
-            // Cancel the previous one first; its finalize runs synchronously here, before we mark this one.
+            // Cancel the previous one first, then mark this one as the latest.
             this.cancelExclusiveRead$.next();
+            const readId = ++this.latestExclusiveRead;
             this.exclusiveReadInFlight.set(true);
-            let cancelled = false;
+
+            // A read that already delivered its result isn't cancelled anymore. A new read is often started from
+            // code reacting to that very result (e.g. "deleted, now refresh"); cancelling then would cut the value
+            // off before it reaches the subscriber, which would just see the stream complete empty.
+            let delivered = false;
             const cancel$ = new Subject<void>();
             const subscription = this.cancelExclusiveRead$.subscribe(() => {
-                cancelled = true;
-                cancel$.next();
+                if (!delivered) cancel$.next();
             });
             return source.pipe(
+                tap(() => delivered = true),
                 takeUntil(cancel$),
                 finalize(() => {
                     subscription.unsubscribe();
-                    // A cancelled read leaves the flag to the read that replaced it.
-                    if (!cancelled) this.exclusiveReadInFlight.set(false);
+                    // Only the latest read clears the flag; a replaced one leaves it to its successor.
+                    if (readId === this.latestExclusiveRead) this.exclusiveReadInFlight.set(false);
                 })
             );
         });

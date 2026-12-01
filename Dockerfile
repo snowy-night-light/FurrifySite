@@ -18,6 +18,9 @@ RUN printf 'server {\n\
 }\n' > /etc/nginx/conf.d/default.conf
 
 COPY dist/FurrifySite/browser /usr/share/nginx/html
+# nginx's worker runs as the unprivileged `nginx` user: make every file readable (and every folder enterable)
+# whatever permissions the files had on the build machine, or nginx answers 403 for them.
+RUN chmod -R a+rX /usr/share/nginx/html
 
 # Generates env.js from the FURRIFY_* variables on container start (run by the nginx entrypoint)
 COPY src/environments/runtime-env.variables.json /etc/furrify/runtime-env.variables.json

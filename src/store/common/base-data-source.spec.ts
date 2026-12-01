@@ -43,6 +43,25 @@ describe('BaseDataSource', () => {
         expect(ds.getIsFetchingSignal()()).toBe(false);
     });
 
+    it('delivers a result even when a new read is started while handling it', () => {
+        const ds = new TestSource();
+        const first = new Subject<string>(), second = new Subject<string>();
+        const got: string[] = [];
+        // Like "delete, then refresh the list": the subscriber starts the next read from inside the first one's result.
+        ds.exclusive(first).subscribe(v => {
+            ds.exclusive(second).subscribe(w => got.push(w));
+            got.push(v);
+        });
+        first.next('first');
+        first.complete();
+        expect(got).toEqual(['first']);
+        expect(ds.getIsFetchingSignal()()).toBe(true);
+        second.next('second');
+        second.complete();
+        expect(got).toEqual(['first', 'second']);
+        expect(ds.getIsFetchingSignal()()).toBe(false);
+    });
+
     it('keeps loading true while a write runs even after the exclusive read ends', () => {
         const ds = new TestSource();
         const write = new Subject<void>(), read = new Subject<void>();
