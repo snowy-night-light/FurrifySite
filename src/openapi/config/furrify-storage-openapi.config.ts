@@ -3,7 +3,7 @@ import { GeneratorConfig } from "ng-openapi";
 import { ImplementsInterfacesPlugin } from "../plugins/implements-interfaces.plugin.ts";
 
 const config: GeneratorConfig = {
-    input: "./docs/furrify-storage.json",
+    input: "./docs/storage.json",
     output: "../generated/storage",
     clientName: "Storage",
     options: {

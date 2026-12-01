@@ -3,7 +3,7 @@ import { GeneratorConfig } from "ng-openapi";
 import { ImplementsInterfacesPlugin } from "../plugins/implements-interfaces.plugin.ts";
 
 const config: GeneratorConfig = {
-    input: "./docs/furrify-attachment.json",
+    input: "./docs/attachment.json",
     output: "../generated/attachment",
     clientName: "Attachment",
     options: {
