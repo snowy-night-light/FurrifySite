@@ -1,0 +1,38 @@
+@let size = this.size();
+@let color = this.color();
+@let label = this.label();
+
+<label class="flex items-center gap-3 w-fit" [class.cursor-pointer]="!disabled()" [class.cursor-not-allowed]="disabled()">
+    <input
+        type="checkbox"
+        class="checkbox transition-all"
+        [ngClass]="{
+            'checkbox-xs': size === 'xs',
+            'checkbox-sm': size === 'sm',
+            'checkbox-md': size === 'md',
+            'checkbox-lg': size === 'lg',
+            'checkbox-xl': size === 'xl',
+            'checkbox-primary': color === 'primary',
+            'checkbox-secondary': color === 'secondary',
+            'checkbox-accent': color === 'accent',
+            'checkbox-info': color === 'info',
+            'checkbox-success': color === 'success',
+            'checkbox-warning': color === 'warning',
+            'checkbox-error': color === 'error' || invalid()
+        }"
+        [id]="id()"
+        [checked]="value() ?? false"
+        [disabled]="disabled()"
+        (change)="onCheckboxChange($event)"
+        (blur)="onBlur()"
+    />
+
+    @if (label) {
+        <span class="label-text select-none" [class.text-base-content/40]="disabled()">{{ label }}</span>
+    }
+</label>
+
+@let validationFeedback = this.validationFeedback();
+@if (validationFeedback && !hideValidation()) {
+    <ui-validation-feedback [feedback]="validationFeedback"></ui-validation-feedback>
+}

@@ -53,7 +53,8 @@ describe('Dashboard tag aliases', () => {
         cy.intercept(
             {
                 method: 'GET',
-                url: '**/storage/v1/tags/aliases?spec=KCgodGFyZ2V0VGFnLmxpYnJhcnkuaWQgPSA3ZjAwMDEwMS1hMDJiLTE2YzYtODFhMC0yYjUwNGRlMjAwMDEpIHx8ICh0YXJnZXRUYWcubGlicmFyeSA9IG51bGwpKSAmJiAoYWxpYXMgbGlrZV4gJWFwcGxlJSkp**',
+                url: '**/storage/v1/tags/aliases**',
+                headers: { 'Furrify-Spec': 'KCgodGFyZ2V0VGFnLmxpYnJhcnkuaWQgPSA3ZjAwMDEwMS1hMDJiLTE2YzYtODFhMC0yYjUwNGRlMjAwMDEpIHx8ICh0YXJnZXRUYWcubGlicmFyeSA9IG51bGwpKSAmJiAoYWxpYXMgbGlrZV4gJWFwcGxlJSkp' },
             },
             { fixture: 'dashboard/get-tag-aliases-by-spec.json' }
         ).as('getTagAliasesBySpec');

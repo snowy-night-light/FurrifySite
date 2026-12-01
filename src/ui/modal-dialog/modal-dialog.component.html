@@ -1,27 +1,33 @@
-<dialog [id]="id" class="modal" (close)="onDialogClose()">
-    <div class="modal-box overflow-visible focus:outline-none" tabindex="-1" autofocus>
-        @let titleKey = this.titleKey();
+<dialog [id]="id" [class]="['modal', backdropClass()].join(' ')" (close)="onDialogClose()">
+    <div [class]="boxClass()" tabindex="-1" autofocus>
+        @let title = this.titleKey();
 
-        @if (titleKey) {
-            <h3 class="text-lg font-bold pb-5">{{ titleKey | translate }}</h3>
+        @if (title) {
+            <h3 class="text-lg font-bold pb-5">{{ title | translate }}</h3>
         }
 
         <ng-container #container></ng-container>
+        <ng-content></ng-content>
 
-        <div class="modal-action">
-            <form method="dialog" class="flex w-full">
-                <button (click)="onClose()?.()" [disabled]="isSaving()" class="modal-cancel-btn btn btn-soft btn-error mr-auto">{{ 'ui.modal.close' | translate }}</button>
+        @if (showActions()) {
+            <div class="modal-action">
+                <form method="dialog" class="flex w-full">
+                    <button (click)="onClose()?.()" [disabled]="isSaving()" class="modal-cancel-btn btn btn-soft btn-error mr-auto">{{ 'ui.modal.close' | translate }}</button>
 
-                @if (onSave()) {
-                    <button class="modal-save-btn btn btn-primary btn-secondary" [disabled]="isSaving() || (componentRef?.instance?.isValid === false)" (click)="handleSave($event)">
-                        @if (isSaving()) {
-                            <span class="loading loading-spinner"></span>
-                        } @else {
-                            {{ 'ui.modal.save' | translate }}
-                        }
-                    </button>
-                }
-            </form>
-        </div>
+                    @if (onSave()) {
+                        <button [class]="'modal-save-btn btn ' + saveClass()" [disabled]="isSaving() || (getIsInstanceValid() === false)" (click)="handleSave($event)">
+                            @if (isSaving()) {
+                                <span class="loading loading-spinner"></span>
+                            } @else {
+                                {{ saveKey() | translate }}
+                            }
+                        </button>
+                    }
+                </form>
+            </div>
+        }
     </div>
+    <form method="dialog" class="modal-backdrop">
+        <button [disabled]="isSaving()">{{ 'ui.modal.close' | translate }}</button>
+    </form>
 </dialog>

@@ -1,25 +1,52 @@
 <div class="navbar bg-base-100 shadow-sm">
-    <div class="navbar-start">
+    <div class="navbar-start w-auto lg:w-1/2">
         @if (authService.isAuthenticated()) {
             <ul class="menu menu-horizontal px-1">
                 @for (item of navItems(); track item.route) {
                     <li>
                         <a [routerLink]="item.route" routerLinkActive="bg-primary text-primary-content font-bold shadow-sm" [routerLinkActiveOptions]="{exact: item.isRouteExact ?? true}" class="font-medium text-base gap-2">
                             <i [class]="item.iconClassList.join(' ')"></i>
-                            {{ item.nameKey | translate }}
+                            <span class="hidden sm:inline">{{ item.nameKey | translate }}</span>
                         </a>
                     </li>
                 }
             </ul>
         }
     </div>
-    <div class="navbar-center">
+    <div class="navbar-center flex flex-1 justify-center lg:flex-none">
         <a class="btn btn-ghost px-4 py-2 h-auto border-0 rounded-xl" [routerLink]="['/']">
-            <img alt="furrify logo" class="logo-img" ngSrc="furrify-horizontal-transparent.png" width="160" height="33"
-                 priority="high"/>
+            <picture>
+                <source media="(min-width: 640px)" type="image/jxl" srcset="furrify-horizontal-transparent.jxl" width="160" height="33"/>
+                <source media="(min-width: 640px)" type="image/webp" srcset="furrify-horizontal-transparent.webp" width="160" height="33"/>
+                <source type="image/jxl" srcset="logo.jxl" width="33" height="33"/>
+                <img alt="furrify logo" class="logo-img block" src="logo.webp" width="33" height="33" fetchpriority="high"/>
+            </picture>
         </a>
     </div>
-    <div class="navbar-end gap-2">
+    <div class="navbar-end w-auto lg:w-1/2 gap-2">
+        @for (action of rightActions(); track action.id) {
+            <div class="dropdown dropdown-end">
+                <div tabindex="0" role="button" [attr.aria-label]="action.ariaLabelKey ? (action.ariaLabelKey | translate) : action.id" (click)="action.onOpen?.()" (keyup.enter)="action.onOpen?.()"
+                     [class]="['btn', 'btn-ghost', 'btn-circle', 'text-xl', 'relative', action.buttonClass ?? ''].join(' ')">
+                    <i [class]="action.iconClassList.join(' ')"></i>
+                    @if (action.indicator; as indicator) {
+                        <span class="absolute right-0 bottom-0 flex h-4 w-4 items-center justify-center rounded-full bg-base-100"
+                              [attr.aria-label]="indicator.labelKey ? (indicator.labelKey | translate) : null"
+                              [title]="indicator.labelKey ? (indicator.labelKey | translate) : null">
+                            @if (indicator.type === 'spinner') {
+                                <span [class]="['loading', 'loading-spinner', 'loading-xs', indicator.colorClass ?? 'text-warning'].join(' ')"></span>
+                            } @else {
+                                <span [class]="['h-2.5', 'w-2.5', 'rounded-full', indicator.colorClass ?? 'bg-warning'].join(' ')"></span>
+                            }
+                        </span>
+                    }
+                </div>
+                <div tabindex="0" [class]="['dropdown-content', 'z-10', 'mt-3', 'rounded-box', 'bg-base-200', (action.dropdownClass || '').includes('shadow') ? '' : 'shadow-lg', action.dropdownClass ?? ''].join(' ')">
+                    <ng-container [ngTemplateOutlet]="action.dropdownTemplate"></ng-container>
+                </div>
+            </div>
+        }
+
         <div class="dropdown dropdown-end">
             <div tabindex="0" role="button" class="btn btn-ghost btn-circle text-xl">
                 <i class="bi bi-translate"></i>

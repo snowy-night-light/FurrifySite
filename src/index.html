@@ -5,7 +5,10 @@
   <title>Furrify</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/png" href="favicon.png">
+  <!-- Single icon link: browsers download every listed icon regardless of type, and the WebP favicon is smaller than the JPEG XL one. -->
+  <link rel="icon" type="image/webp" href="favicon.webp">
+  <!-- Runtime configuration (FURRIFY_* variables, see docker-compose.yml); must load before the app. -->
+  <script src="env.js"></script>
 </head>
 <body>
   <app-root></app-root>

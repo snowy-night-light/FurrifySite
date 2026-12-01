@@ -45,14 +45,14 @@ export class PaginationComponent<DTO extends BaseEntity> implements OnInit, OnDe
 
     currentPage = computed(() => {
         if (this.pageData()) {
-            return this.pageData()?.page?.number ?? (this.pageData() as any)?.number ?? 0;
+            return this.pageData()?.page?.number ?? 0;
         }
         return this.currentPageInput();
     });
 
     totalPages = computed(() => {
         if (this.pageData()) {
-            return this.pageData()?.page?.totalPages ?? (this.pageData() as any)?.totalPages ?? 0;
+            return this.pageData()?.page?.totalPages ?? 0;
         }
         return this.totalPagesInput();
     });
@@ -60,7 +60,7 @@ export class PaginationComponent<DTO extends BaseEntity> implements OnInit, OnDe
     totalElementsInput = input<number>(0, { alias: 'totalElements' });
     totalElements = computed(() => {
         if (this.pageData()) {
-            return this.pageData()?.page?.totalElements ?? (this.pageData() as any)?.totalElements ?? 0;
+            return this.pageData()?.page?.totalElements ?? 0;
         }
         return this.totalElementsInput();
     });

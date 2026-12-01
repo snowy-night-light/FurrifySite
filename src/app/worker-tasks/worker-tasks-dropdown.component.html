@@ -1,0 +1,155 @@
+@let o = workerTasksService.overview();
+@let activeCount = workerTasksService.activeTasksCount();
+@let isEmpty = !o.running.length && !o.runningMore && !o.queued.length && !o.queuedBookFiles && !o.recentImports.length && !o.bookFileOutcomes.length;
+
+<ng-template #taskRow let-task let-meta="meta" let-metaTitle="metaTitle">
+    <a [routerLink]="getTaskRoute(task)" (click)="closeDropdown($event)"
+       class="group flex items-center gap-3 px-4 py-2 hover:bg-base-200/60 transition-colors"
+       [class.bg-error/5]="task.status === WorkStatus.FAILED">
+        <span class="w-5 text-center shrink-0">
+            @if (task.status === WorkStatus.IN_PROGRESS) {
+                <span class="loading loading-spinner loading-xs text-warning"></span>
+            } @else {
+                <i [class]="statusIcon(task.status)"></i>
+            }
+        </span>
+        <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium" [title]="taskTitle(task)">{{ taskTitle(task) }}</p>
+            <div class="flex items-center gap-2 text-xs text-base-content/55 min-w-0">
+                <span class="flex items-center gap-1 truncate">
+                    <i [class]="task.source === 'plugin-import' ? 'bi bi-cloud-arrow-up' : 'bi bi-file-earmark-text'"></i>
+                    {{ taskSubtitle(task) }}
+                </span>
+                @if (task.errors?.length) {
+                    <span class="text-error font-medium shrink-0" [title]="task.errors![0]"><i class="bi bi-exclamation-octagon"></i> {{ task.errors!.length }}</span>
+                }
+                @if (task.warnings?.length) {
+                    <span class="text-warning font-medium shrink-0" [title]="task.warnings![0]"><i class="bi bi-exclamation-triangle"></i> {{ task.warnings!.length }}</span>
+                }
+            </div>
+        </div>
+        @if (meta) {
+            <span class="text-xs text-base-content/50 shrink-0 tabular-nums" [title]="metaTitle ?? ''">{{ meta }}</span>
+        }
+        @if (isActive(task)) {
+            <button type="button" class="btn btn-ghost btn-sm sm:btn-xs btn-circle text-error shrink-0 sm:opacity-60 group-hover:opacity-100" [title]="('app.workers.dropdown.cancelTask' | translate)"
+                    [disabled]="isCancelling(task)" (click)="cancel($event, task)">
+                @if (isCancelling(task)) {
+                    <span class="loading loading-spinner loading-xs"></span>
+                } @else {
+                    <i class="bi bi-x-lg"></i>
+                }
+            </button>
+        }
+    </a>
+</ng-template>
+
+<section #scrollContainer class="w-full max-h-[calc(100vh-100px)] sm:max-h-144 overflow-y-auto relative">
+    <div class="sticky top-0 z-10 bg-base-100">
+        <header class="flex flex-wrap items-center gap-2 border-b border-base-content/10 px-4 py-3">
+            <h2 class="font-semibold mr-auto whitespace-nowrap">{{ 'app.workers.dropdown.title' | translate }}</h2>
+            <ui-refresh-button class="sm:order-2" [title]="('app.workers.dropdown.refresh' | translate)" [isRefreshing]="workerTasksService.isRefreshing()"
+                               (mousedown)="$event.preventDefault()" (refresh)="workerTasksService.refresh()"></ui-refresh-button>
+            <!-- Counts: own row on phones so the title and refresh button stay on one line. -->
+            <div class="flex items-center gap-2 max-sm:order-last max-sm:w-full sm:order-1 empty:hidden">
+                @if (o.running.length + o.runningMore > 0) {
+                    <span class="badge badge-warning badge-sm gap-1">{{ 'app.workers.dropdown.runningCount' | translate:{count: (o.running.length + o.runningMore | number)} }}</span>
+                }
+                @if (activeCount - o.running.length - o.runningMore > 0) {
+                    <span class="badge badge-ghost badge-sm">{{ 'app.workers.dropdown.queuedCount' | translate:{count: (activeCount - o.running.length - o.runningMore | number)} }}</span>
+                }
+            </div>
+        </header>
+    </div>
+
+    @if (isEmpty) {
+        @if (!workerTasksService.isRefreshing()) {
+            <div class="px-4 py-10 text-center text-sm text-base-content/60">
+                <i class="bi bi-inbox text-3xl block mb-2 opacity-40"></i>
+                {{ 'app.workers.dropdown.empty' | translate }}
+            </div>
+        } @else {
+            <div class="py-10 flex justify-center"><span class="loading loading-spinner text-primary"></span></div>
+        }
+    }
+
+    <!-- Running -->
+    @if (o.running.length || o.runningMore) {
+        <h3 class="px-4 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider text-base-content/50">{{ 'app.workers.dropdown.sections.running' | translate }}</h3>
+        @for (task of o.running; track task.id) {
+            <ng-container *ngTemplateOutlet="taskRow; context: {$implicit: task, meta: elapsed(task.startedAt ?? task.startAt), metaTitle: ('app.workers.dropdown.runningFor' | translate)}"></ng-container>
+        }
+        @if (o.runningMore) {
+            <a [routerLink]="['/dashboard/workers/tasks']" [queryParams]="listQuery(WorkStatus.IN_PROGRESS)" (click)="closeDropdown($event)"
+               class="flex items-center gap-3 px-4 py-2 text-sm text-base-content/70 hover:bg-base-200/60">
+                <span class="w-5 text-center"><i class="bi bi-three-dots"></i></span>
+                <span class="flex-1">{{ (o.runningMore === 1 ? 'app.workers.dropdown.moreRunning.one' : 'app.workers.dropdown.moreRunning.other') | translate:{count: (o.runningMore | number)} }}</span>
+                <i class="bi bi-chevron-right text-xs opacity-50"></i>
+            </a>
+        }
+    }
+
+    <!-- Queued -->
+    @if (o.queued.length || o.queuedBookFiles) {
+        <h3 class="px-4 pt-3 pb-1 text-xs font-semibold uppercase tracking-wider text-base-content/50">{{ 'app.workers.dropdown.sections.queued' | translate }}</h3>
+        @for (task of o.queued; track task.id) {
+            <ng-container *ngTemplateOutlet="taskRow; context: {$implicit: task, meta: task.startAt ? ('app.workers.dropdown.startsAt' | translate:{time: relative(task.startAt)}) : ('app.workers.dropdown.waiting' | translate), metaTitle: (task.startAt | date:'medium')}"></ng-container>
+        }
+        @if (o.queuedBookFiles) {
+            <a [routerLink]="['/dashboard/workers/tasks']" [queryParams]="listQuery(WorkStatus.NOT_STARTED)" (click)="closeDropdown($event)"
+               class="flex items-center gap-3 px-4 py-2 hover:bg-base-200/60">
+                <span class="w-5 text-center"><i class="bi bi-stack text-base-content/60"></i></span>
+                <div class="min-w-0 flex-1">
+                    <p class="text-sm font-medium">{{ (o.queuedBookFiles === 1 ? 'app.workers.dropdown.queuedBookFiles.one' : 'app.workers.dropdown.queuedBookFiles.other') | translate:{count: (o.queuedBookFiles | number)} }}</p>
+                    @if (o.queuedBookFilesNextAt) {
+                        <p class="text-xs text-base-content/55" [title]="(o.queuedBookFilesNextAt | date:'medium') ?? ''">{{ 'app.workers.dropdown.nextStartsAt' | translate:{time: relative(o.queuedBookFilesNextAt)} }}</p>
+                    }
+                </div>
+                <i class="bi bi-chevron-right text-xs opacity-50"></i>
+            </a>
+        }
+    }
+
+    <!-- Recent -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-1">
+        <h3 class="text-xs font-semibold uppercase tracking-wider text-base-content/50">{{ 'app.workers.dropdown.sections.recent' | translate }}</h3>
+        <div role="tablist" class="tabs tabs-box tabs-xs">
+            @for (filter of timeFilters; track filter.value) {
+                <button type="button" role="tab" class="tab px-2" [title]="filter.titleKey | translate"
+                        [class.tab-active]="workerTasksService.timeFilter() === filter.value"
+                        (mousedown)="$event.preventDefault()" (click)="setFilter(filter.value)">{{ filter.labelKey | translate }}</button>
+            }
+        </div>
+    </div>
+
+    @if (o.bookFileOutcomes.length) {
+        <div class="flex flex-wrap items-center gap-2 px-4 py-2">
+            <span class="text-xs text-base-content/55 mr-1"><i class="bi bi-file-earmark-text"></i> {{ 'app.workers.dropdown.bookFiles' | translate }}</span>
+            @for (outcome of o.bookFileOutcomes; track outcome.status) {
+                <a [routerLink]="['/dashboard/workers/tasks']" [queryParams]="listQuery(outcome.status)" (click)="closeDropdown($event)"
+                   [class]="['badge', 'badge-sm', 'gap-1', 'hover:brightness-95', outcomeClass(outcome.status)].join(' ')"
+                   [title]="outcome.latestAt ? ('app.workers.dropdown.latestAt' | translate:{time: relative(outcome.latestAt)}) : ''">
+                    <i [class]="statusIcon(outcome.status)"></i> {{ outcome.count | number }} {{ outcomeLabel(outcome.status) }}
+                </a>
+            }
+        </div>
+    }
+
+    @for (task of o.recentFailedBookFiles; track task.id) {
+        <ng-container *ngTemplateOutlet="taskRow; context: {$implicit: task, meta: relative(task.finishedAt ?? task.createdAt), metaTitle: ((task.finishedAt ?? task.createdAt) | date:'medium')}"></ng-container>
+    }
+
+    @for (task of o.recentImports; track task.id) {
+        <ng-container *ngTemplateOutlet="taskRow; context: {$implicit: task, meta: relative(task.finishedAt ?? task.createdAt), metaTitle: ((task.finishedAt ?? task.createdAt) | date:'medium')}"></ng-container>
+    }
+
+    @if (!o.bookFileOutcomes.length && !o.recentImports.length && !isEmpty) {
+        <p class="px-4 py-3 text-xs text-base-content/50">{{ 'app.workers.dropdown.noFinished' | translate }}</p>
+    }
+
+    <div class="h-3"></div>
+
+    <div class="sticky bottom-0 z-10 bg-base-100 border-t border-base-content/10 p-2 text-center shadow-[0_-10px_10px_-10px_rgba(0,0,0,0.1)]">
+        <a [routerLink]="['/dashboard/workers/tasks']" (click)="closeDropdown($event)" class="btn btn-sm btn-ghost w-full">{{ 'app.workers.dropdown.viewAll' | translate }}</a>
+    </div>
+</section>

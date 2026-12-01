@@ -69,6 +69,16 @@
             }
         </div>
     </div>
+    <div class="stat">
+        <div class="stat-title">{{ 'app.dashboard.overview.books' | translate }}</div>
+        <div class="stat-value text-error">
+            @if (areUserStatsFetching()) {
+                <span class="loading loading-spinner"></span>
+            } @else {
+                {{ (userStats()?.booksCount ?? valueNotAvailable) }}
+            }
+        </div>
+    </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">

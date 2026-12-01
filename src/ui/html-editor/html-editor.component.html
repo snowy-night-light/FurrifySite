@@ -1,0 +1,97 @@
+<div class="html-editor rounded-box border-2 bg-base-100 transition-colors"
+     [ngClass]="{'border-error': invalid(), 'border-base-300 focus-within:border-primary': !invalid(), 'opacity-60 pointer-events-none': disabled()}">
+
+    <!-- Toolbar -->
+    <div class="flex flex-wrap items-center gap-1 px-2 py-1.5 border-b border-base-200 bg-base-200/40 rounded-t-box">
+        @if (mode() === 'visual') {
+            <div class="join">
+                <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [class.btn-active]="isActive('bold')" (click)="run('toggleBold')" title="Bold (Ctrl+B)"><i class="bi bi-type-bold"></i></button>
+                <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [class.btn-active]="isActive('italic')" (click)="run('toggleItalic')" title="Italic (Ctrl+I)"><i class="bi bi-type-italic"></i></button>
+                <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [class.btn-active]="isActive('underline')" (click)="run('toggleUnderline')" title="Underline (Ctrl+U)"><i class="bi bi-type-underline"></i></button>
+                <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [class.btn-active]="isActive('strike')" (click)="run('toggleStrike')" title="Strikethrough"><i class="bi bi-type-strikethrough"></i></button>
+            </div>
+
+            @if (headings()) {
+                <div class="join">
+                    <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [class.btn-active]="isActive('paragraph')" (click)="setParagraph()" title="Paragraph"><i class="bi bi-paragraph"></i></button>
+                    <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [class.btn-active]="isActive('heading', {level: 1})" (click)="toggleHeading(1)" title="Heading 1"><i class="bi bi-type-h1"></i></button>
+                    <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [class.btn-active]="isActive('heading', {level: 2})" (click)="toggleHeading(2)" title="Heading 2"><i class="bi bi-type-h2"></i></button>
+                    <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [class.btn-active]="isActive('heading', {level: 3})" (click)="toggleHeading(3)" title="Heading 3"><i class="bi bi-type-h3"></i></button>
+                </div>
+            }
+
+            <div class="join">
+                <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [class.btn-active]="isActive('bulletList')" (click)="run('toggleBulletList')" title="Bulleted list"><i class="bi bi-list-ul"></i></button>
+                <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [class.btn-active]="isActive('orderedList')" (click)="run('toggleOrderedList')" title="Numbered list"><i class="bi bi-list-ol"></i></button>
+                <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [class.btn-active]="isActive('blockquote')" (click)="run('toggleBlockquote')" title="Quote"><i class="bi bi-quote"></i></button>
+                <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" (click)="run('setHorizontalRule')" title="Scene break"><i class="bi bi-hr"></i></button>
+            </div>
+
+            <div class="join">
+                <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [class.btn-active]="isActive('link') || linkEditorOpen()" (click)="openLinkEditor()" title="Link"><i class="bi bi-link-45deg"></i></button>
+                @if (imageUpload()) {
+                    <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" (click)="pickImages()" title="Insert image (or paste / drop one)">
+                        @if (uploadingCount() > 0) {
+                            <span class="loading loading-spinner loading-xs"></span>
+                        } @else {
+                            <i class="bi bi-image"></i>
+                        }
+                    </button>
+                }
+            </div>
+
+            <div class="join">
+                <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [disabled]="!canUndo()" (click)="run('undo')" title="Undo (Ctrl+Z)"><i class="bi bi-arrow-counterclockwise"></i></button>
+                <button type="button" class="join-item btn btn-sm sm:btn-xs btn-ghost" [disabled]="!canRedo()" (click)="run('redo')" title="Redo (Ctrl+Shift+Z)"><i class="bi bi-arrow-clockwise"></i></button>
+            </div>
+        }
+
+        <div class="ml-auto join">
+            <button type="button" class="join-item btn btn-sm sm:btn-xs" [class.btn-primary]="mode() === 'visual'" (click)="setMode('visual')"><i class="bi bi-pencil"></i> Visual</button>
+            <button type="button" class="join-item btn btn-sm sm:btn-xs" [class.btn-primary]="mode() === 'source'" (click)="setMode('source')"><i class="bi bi-code-slash"></i> HTML</button>
+        </div>
+    </div>
+
+    @if (linkEditorOpen() && mode() === 'visual') {
+        <div class="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-base-200 bg-base-200/20">
+            <i class="bi bi-link-45deg opacity-60"></i>
+            <input type="url" class="input input-sm input-bordered grow min-w-0" placeholder="https://..."
+                   [value]="linkUrl()" (input)="linkUrl.set($any($event.target).value)" (keydown.enter)="applyLink($event)" (keydown.escape)="$event.preventDefault(); linkEditorOpen.set(false)" />
+            <button type="button" class="btn btn-sm btn-primary" (click)="applyLink()">Apply</button>
+            @if (isActive('link')) {
+                <button type="button" class="btn btn-sm btn-ghost" (click)="removeLink()">Remove</button>
+            }
+            <button type="button" class="btn btn-sm btn-ghost btn-square" (click)="linkEditorOpen.set(false)"><i class="bi bi-x-lg"></i></button>
+        </div>
+    }
+
+    <div class="relative" [class.hidden]="mode() !== 'visual'">
+        @if (isEmpty() && placeholder()) {
+            <div class="absolute top-3 left-4 text-base-content/40 pointer-events-none select-none">{{ placeholder() }}</div>
+        }
+        <div #editorHost class="html-editor-content" [style.min-height.rem]="minHeight()"></div>
+        @if (uploadingCount() > 0) {
+            <div class="absolute bottom-2 right-3 badge badge-primary gap-1 shadow">
+                <span class="loading loading-spinner loading-xs"></span> Uploading {{ uploadingCount() }}…
+            </div>
+        }
+    </div>
+
+    @if (mode() === 'source') {
+        <textarea class="w-full block bg-transparent font-mono text-sm leading-relaxed px-4 py-3 focus:outline-none resize-y rounded-b-box"
+                  spellcheck="false"
+                  [style.min-height.rem]="minHeight()"
+                  [placeholder]="placeholder()"
+                  [value]="value() ?? ''"
+                  [disabled]="disabled()"
+                  (input)="onSourceInput($event)"
+                  (blur)="onBlur()"></textarea>
+    }
+
+    <input #fileInput type="file" accept="image/*" multiple class="hidden" (change)="onFilesPicked($event)" />
+</div>
+
+@let validationFeedback = this.validationFeedback();
+@if (validationFeedback) {
+    <ui-validation-feedback [feedback]="validationFeedback"></ui-validation-feedback>
+}

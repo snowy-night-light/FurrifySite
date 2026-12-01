@@ -1,15 +1,13 @@
 import {inject, Injectable} from '@angular/core';
 import {CrudDataSet} from '../../../store/common/crud/crud-data-set';
 import {CrudDataSource} from '../../../store/common/crud/crud-data-source';
-import {UiToastService} from '../../../ui/core/service/ui-toast.service';
 import {
     ArtistV1RestControllerService,
     MediaV1RestControllerService,
     ArtistDTO, CreateArtistRequest, PatchArtistRequest
 } from '../../../openapi/generated/storage';
-import {
-    AttachmentFileV1RestControllerService
-} from '../../../openapi/generated/attachment';
+import {AttachmentFileDTO} from '../../../openapi/generated/attachment';
+import {AttachmentService} from '../../../shared/service/attachment.service';
 import {SpecConnector, SpecOperator} from '../../../store/common/specification';
 import {Observable, from, firstValueFrom, of} from 'rxjs';
 import {map, catchError, shareReplay} from 'rxjs/operators';
@@ -19,22 +17,22 @@ import {map, catchError, shareReplay} from 'rxjs/operators';
 })
 export class DashboardArtistsService {
     private readonly artistV1RestControllerService = inject(ArtistV1RestControllerService);
-    private readonly attachmentService = inject(AttachmentFileV1RestControllerService);
     private readonly mediaService = inject(MediaV1RestControllerService);
 
     readonly artistsDataSet = new CrudDataSet(new CrudDataSource(this.artistV1RestControllerService));
-    readonly attachmentDataSet = new CrudDataSet(new CrudDataSource(this.attachmentService));
+
+    private readonly attachmentService = inject(AttachmentService);
+    readonly attachmentDataSet = this.attachmentService.createDataSet();
     readonly mediaDataSet = new CrudDataSet(new CrudDataSource(this.mediaService));
 
     // Cache File instances to their created media IDs to skip re-uploading if creation fails later
-    private readonly attachmentCache = new Map<File, string>();
     private readonly avatarCache = new Map<File, string>();
     private readonly thumbnailCache = new Map<string, Observable<string | undefined>>();
 
     getAttachmentThumbnailUri(fileReferenceId: string): Observable<string | undefined> {
         if (!this.thumbnailCache.has(fileReferenceId)) {
             const obs = this.attachmentDataSet.getById(fileReferenceId).pipe(
-                map(att => att.thumbnailUri),
+                map((att: AttachmentFileDTO) => att.thumbnailUri),
                 catchError(() => of(undefined)),
                 shareReplay(1)
             );
@@ -81,18 +79,7 @@ export class DashboardArtistsService {
         }
 
         try {
-            let attachmentId = this.attachmentCache.get(file);
-
-            if (!attachmentId) {
-                const formData = new FormData();
-                formData.append('fileName', file.name);
-                formData.append('file', file);
-
-                const attachment = await firstValueFrom(this.attachmentDataSet.create(formData as any));
-
-                attachmentId = attachment.id!;
-                this.attachmentCache.set(file, attachmentId);
-            }
+            const attachmentId = await firstValueFrom(this.attachmentService.uploadOnce(this.attachmentDataSet, file));
 
             const media = await firstValueFrom(this.mediaDataSet.create({
                 priority: 0,
@@ -111,6 +98,7 @@ export class DashboardArtistsService {
         return from(this.processAvatar(dto).then(avatarId => {
             const request: CreateArtistRequest = {
                 nicknames: dto.nicknames || [],
+                followersCount: dto.followersCount ?? 0,
                 avatar: avatarId ? { id: avatarId } : undefined,
                 library: {
                     id: dto.library?.id
@@ -124,6 +112,7 @@ export class DashboardArtistsService {
         return from(this.processAvatar(dto).then(avatarId => {
             const request: PatchArtistRequest = {
                 nicknames: dto.nicknames,
+                followersCount: dto.followersCount,
                 avatar: avatarId ? { id: avatarId } : undefined,
             };
 

@@ -8,7 +8,12 @@
             @if (alert.iconClassList) {
                 <i [class]="'text-xl shrink-0 ' + alert.iconClassList.join(' ')"></i>
             }
-            <span class="w-full min-w-0 break-words max-h-40 overflow-y-auto pr-2 text-sm">{{ alert.text }}</span>
+            <div class="flex flex-row items-center gap-2 w-full min-w-0 max-h-40 overflow-y-auto pr-2">
+                @if (alert.count && alert.count > 1) {
+                    <span class="badge badge-sm font-bold opacity-80 shrink-0">{{ alert.count }}x</span>
+                }
+                <span class="min-w-0 break-words text-sm">{{ alert.text }}</span>
+            </div>
         </div>
     }
 </div>

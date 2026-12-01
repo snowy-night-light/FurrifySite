@@ -5,7 +5,6 @@ import type { EChartsOption } from 'echarts';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {EndpointDataSet} from '../../../store/common/endpoint/endpoint-data-set';
 import {EndpointDataSource} from '../../../store/common/endpoint/endpoint-data-source';
-import {UiToastService} from '../../../ui/core/service/ui-toast.service';
 import {UserStatisticsDto, UserStatisticsV1RestControllerService} from '../../../openapi/generated/storage';
 import {AuthService} from '../../../shared/service/auth.service';
 import {toSignal} from '@angular/core/rxjs-interop';
@@ -58,7 +57,7 @@ export class DashboardOverviewComponent implements OnInit {
         return {
             tooltip: {
                 trigger: 'item',
-                formatter: '{a} <br/>{b}: {c}%'
+                formatter: '{a} <br/>{b}: {c} ({d}%)'
             },
             legend: {
                 bottom: '0%',
@@ -104,7 +103,8 @@ export class DashboardOverviewComponent implements OnInit {
                         { value: stats?.imagesCount || 0, name: this.translate.instant('app.dashboard.overview.mediaTypes.images') },
                         { value: stats?.videoCount || 0, name: this.translate.instant('app.dashboard.overview.mediaTypes.videos') },
                         { value: stats?.animationCount || 0, name: this.translate.instant('app.dashboard.overview.mediaTypes.animations') },
-                        { value: stats?.musicCount || 0, name: this.translate.instant('app.dashboard.overview.mediaTypes.music') }
+                        { value: stats?.musicCount || 0, name: this.translate.instant('app.dashboard.overview.mediaTypes.music') },
+                        { value: stats?.booksCount || 0, name: this.translate.instant('app.dashboard.overview.mediaTypes.books') }
                     ]
                 }
             ]
@@ -120,6 +120,7 @@ export class DashboardOverviewComponent implements OnInit {
         const newArtists = chartData.map(d => d.newArtistsCount || 0);
         const newPosts = chartData.map(d => d.newPostsCount || 0);
         const newCollections = chartData.map(d => d.newCollectionsCount || 0);
+        const newBooks = chartData.map(d => d.newBooksCount || 0);
 
         return {
             tooltip: {
@@ -130,7 +131,8 @@ export class DashboardOverviewComponent implements OnInit {
                     this.translate.instant('app.dashboard.overview.growthChart.newTags'),
                     this.translate.instant('app.dashboard.overview.growthChart.newArtists'),
                     this.translate.instant('app.dashboard.overview.growthChart.newPosts'),
-                    this.translate.instant('app.dashboard.overview.growthChart.newCollections')
+                    this.translate.instant('app.dashboard.overview.growthChart.newCollections'),
+                    this.translate.instant('app.dashboard.overview.growthChart.newBooks')
                 ],
                 bottom: '0%',
                 textStyle: {
@@ -166,26 +168,44 @@ export class DashboardOverviewComponent implements OnInit {
                 {
                     name: this.translate.instant('app.dashboard.overview.growthChart.newTags'),
                     type: 'line',
-                    smooth: true,
+                    smooth: false,
                     data: newTags.length ? newTags : [0, 0, 0, 0, 0, 0, 0]
                 },
                 {
                     name: this.translate.instant('app.dashboard.overview.growthChart.newArtists'),
                     type: 'line',
-                    smooth: true,
+                    smooth: false,
                     data: newArtists.length ? newArtists : [0, 0, 0, 0, 0, 0, 0]
                 },
                 {
                     name: this.translate.instant('app.dashboard.overview.growthChart.newPosts'),
                     type: 'line',
-                    smooth: true,
+                    smooth: false,
                     data: newPosts.length ? newPosts : [0, 0, 0, 0, 0, 0, 0]
                 },
                 {
                     name: this.translate.instant('app.dashboard.overview.growthChart.newCollections'),
                     type: 'line',
-                    smooth: true,
+                    smooth: false,
                     data: newCollections.length ? newCollections : [0, 0, 0, 0, 0, 0, 0]
+                },
+                {
+                    name: this.translate.instant('app.dashboard.overview.growthChart.newBooks'),
+                    type: 'line',
+                    smooth: false,
+                    data: newBooks.length ? newBooks : [0, 0, 0, 0, 0, 0, 0]
+                }
+            ],
+            media: [
+                {
+                    query: {
+                        maxWidth: 640
+                    },
+                    option: {
+                        grid: {
+                            bottom: '25%'
+                        }
+                    }
                 }
             ]
         };

@@ -1,0 +1,7 @@
+{
+    "gatewayUrl": "FURRIFY_GATEWAY_URL",
+    "cdnUrl": "FURRIFY_CDN_URL",
+    "keycloakUrl": "FURRIFY_KEYCLOAK_URL",
+    "keycloakRealm": "FURRIFY_KEYCLOAK_REALM",
+    "keycloakClientId": "FURRIFY_KEYCLOAK_CLIENT_ID"
+}

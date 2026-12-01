@@ -23,6 +23,9 @@ export interface EditAliasFormModel {
     targetTagId: string;
 }
 
+/** Lowercase letters and digits, words separated by a single space, "_" or "-" (e.g. "slice-of-life"). */
+const ALIAS_PATTERN = /^[a-z0-9]+(?:[ _-][a-z0-9]+)*$/;
+
 @Component({
     selector: 'app-dashboard-alias-edit',
     imports: [
@@ -49,7 +52,7 @@ export class DashboardAliasEdit implements ModalComponent<TagAliasDTO>, OnInit {
 
     aliasForm = form(this.aliasModel, (schemaPath) => {
         required(schemaPath.alias, {message: this.translatePipe.transform('app.dashboard.tags.tabs.aliases.editTagAliasModal.errors.aliasIsRequired') });
-        pattern(schemaPath.alias, new RegExp('^[a-z0-9]+(?: [a-z0-9]+)*$'), {message: this.translatePipe.transform('app.dashboard.tags.tabs.aliases.editTagAliasModal.errors.invalidPattern')});
+        pattern(schemaPath.alias, ALIAS_PATTERN, {message: this.translatePipe.transform('app.dashboard.tags.tabs.aliases.editTagAliasModal.errors.invalidPattern')});
 
         dependsOnField(schemaPath.targetTagName, schemaPath.targetTagId, {message: this.translatePipe.transform('app.dashboard.tags.tabs.aliases.editTagAliasModal.errors.selectTargetTagFromDropdown')});
         required(schemaPath.targetTagName, {message: this.translatePipe.transform('app.dashboard.tags.tabs.aliases.editTagAliasModal.errors.targetTagIsRequired')});
@@ -69,10 +72,13 @@ export class DashboardAliasEdit implements ModalComponent<TagAliasDTO>, OnInit {
             });
 
             if (inputData.data.targetTag?.id && !inputData.data.targetTag.name) {
-                this.tagsService.getById(inputData.data.targetTag.id).subscribe(tag => {
-                    if (tag.name) {
-                        this.aliasModel.update(m => ({ ...m, targetTagName: tag.name! }));
-                    }
+                this.tagDataset.getById(inputData.data.targetTag.id).subscribe({
+                    next: tag => {
+                        if (tag.name) {
+                            this.aliasModel.update(m => ({ ...m, targetTagName: tag.name! }));
+                        }
+                    },
+                    error: () => {}
                 });
             }
         }

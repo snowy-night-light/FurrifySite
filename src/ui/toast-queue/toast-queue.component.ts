@@ -4,10 +4,12 @@ import {UiToastService} from '../core/service/ui-toast.service';
 
 export interface ToastItem {
     id?: string;
-    iconClassList?: string[],
+    iconClassList?: string[];
     text: string;
+    originalText?: string;
     duration: number;
     color: 'info' | 'success' | 'error' | 'warning';
+    count?: number;
 }
 
 
@@ -27,10 +29,11 @@ export class ToastQueueComponent {
             const items = this.queue();
             const popover = document.getElementById('toast-popover');
             if (popover) {
+                const popoverEl = popover as HTMLElement & { showPopover?: () => void; hidePopover?: () => void };
                 if (items.length > 0) {
-                    try { (popover as any).showPopover(); } catch(e) {}
+                    try { popoverEl.showPopover?.(); } catch(e) {}
                 } else {
-                    try { (popover as any).hidePopover(); } catch(e) {}
+                    try { popoverEl.hidePopover?.(); } catch(e) {}
                 }
             }
         });

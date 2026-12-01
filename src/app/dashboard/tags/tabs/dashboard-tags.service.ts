@@ -1,7 +1,6 @@
 import {inject, Injectable} from '@angular/core';
 import {CrudDataSet} from '../../../../store/common/crud/crud-data-set';
 import {CrudDataSource} from '../../../../store/common/crud/crud-data-source';
-import {UiToastService} from '../../../../ui/core/service/ui-toast.service';
 import {
     TagV1RestControllerService,
     TagCategoryV1RestControllerService,
@@ -17,7 +16,6 @@ import {Observable} from 'rxjs';
     providedIn: 'root',
 })
 export class DashboardTagsService {
-    private readonly toastService = inject(UiToastService);
     private readonly tagV1RestControllerService = inject(TagV1RestControllerService);
     private readonly tagCategoryV1RestControllerService = inject(TagCategoryV1RestControllerService);
     private readonly tagAliasV1RestControllerService = inject(TagAliasV1RestControllerService);

@@ -1,5 +1,5 @@
-import {Component, inject, input} from '@angular/core';
-import {NgOptimizedImage} from '@angular/common';
+import {Component, inject, input, TemplateRef} from '@angular/core';
+import {NgOptimizedImage, NgTemplateOutlet} from '@angular/common';
 import {RouterLink, RouterLinkActive} from '@angular/router';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {AuthService} from '../../shared/service/auth.service';
@@ -23,10 +23,27 @@ export type NavUserItem = {
     onClick: () => void
 };
 
+export type NavbarActionIndicator = {
+    type: 'spinner' | 'dot';
+    colorClass?: string;
+    labelKey?: string;
+};
+
+export type NavbarRightAction = {
+    id: string;
+    iconClassList: string[];
+    dropdownTemplate: TemplateRef<unknown>;
+    indicator?: NavbarActionIndicator;
+    ariaLabelKey?: string;
+    buttonClass?: string;
+    dropdownClass?: string;
+    onOpen?: () => void;
+};
+
 
 @Component({
     selector: 'ui-navbar',
-    imports: [NgOptimizedImage, RouterLink, RouterLinkActive, TranslatePipe],
+    imports: [NgOptimizedImage, NgTemplateOutlet, RouterLink, RouterLinkActive, TranslatePipe],
     templateUrl: './navbar.component.html',
     styleUrl: './navbar.component.css',
 })
@@ -38,6 +55,7 @@ export class NavbarComponent {
     navItems = input.required<NavItem[]>();
 
     languages = input.required<LanguageData[]>();
+    rightActions = input<NavbarRightAction[]>([]);
 
     protected onLanguageChange(languageCode: string) {
         this.translate.use(languageCode);

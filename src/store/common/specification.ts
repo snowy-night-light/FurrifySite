@@ -42,3 +42,16 @@ export const buildSpecString = (spec: EntitySpecification): string | undefined =
         return `(${spec.field} ${spec.operator} ${spec.value})`;
     }
 };
+
+export const SPEC_HEADER = 'Furrify-Spec';
+
+/**
+ * Encodes a specification string as unpadded base64url so it is safe to send as an HTTP header value.
+ * Input is UTF-8 encoded first, so non-Latin1 characters (e.g. in search text) don't break btoa.
+ */
+export const encodeSpecString = (specString: string): string => {
+    const bytes = new TextEncoder().encode(specString);
+    let binary = '';
+    bytes.forEach(b => binary += String.fromCharCode(b));
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};

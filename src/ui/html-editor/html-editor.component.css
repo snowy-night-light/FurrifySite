@@ -1,0 +1,50 @@
+:host ::ng-deep .html-editor-content .ProseMirror {
+    min-height: inherit;
+    max-height: 65vh;
+    overflow-y: auto;
+}
+
+:host ::ng-deep .html-editor-content .ProseMirror img {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+}
+
+:host ::ng-deep .html-editor-content .ProseMirror img.ProseMirror-selectednode {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+:host ::ng-deep .html-editor-content .ProseMirror a {
+    color: var(--color-primary);
+    cursor: text;
+}
+
+:host ::ng-deep .html-editor-content .raw-html-block {
+    position: relative;
+    margin: 1em 0;
+    padding: 0.5rem;
+    border: 1px dashed color-mix(in oklab, var(--color-base-content) 25%, transparent);
+    border-radius: 0.5rem;
+    cursor: default;
+}
+
+:host ::ng-deep .html-editor-content .raw-html-block::before {
+    content: 'HTML';
+    position: absolute;
+    top: -0.6rem;
+    right: 0.5rem;
+    padding: 0 0.35rem;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    border-radius: 0.25rem;
+    background: var(--color-base-200);
+    color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+}
+
+:host ::ng-deep .html-editor-content .ProseMirror-selectednode.raw-html-block {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+}

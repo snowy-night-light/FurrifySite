@@ -77,7 +77,8 @@ describe('Dashboard artists', () => {
         cy.intercept(
             {
                 method: 'GET',
-                url: '**/storage/v1/artists?spec=KCgobGlicmFyeS5pZCA9IDdmMDAwMTAxLWEwMmItMTZjNi04MWEwLTJiNTA0ZGUyMDAwMSkgfHwgKGxpYnJhcnkgPSBudWxsKSkgJiYgKG5pY2tuYW1lcy5uaWNrbmFtZSBsaWtlXiAlc25vdyUpKQ==**',
+                url: '**/storage/v1/artists**',
+                headers: { 'Furrify-Spec': 'KCgobGlicmFyeS5pZCA9IDdmMDAwMTAxLWEwMmItMTZjNi04MWEwLTJiNTA0ZGUyMDAwMSkgfHwgKGxpYnJhcnkgPSBudWxsKSkgJiYgKG5pY2tuYW1lcy5uaWNrbmFtZSBsaWtlXiAlc25vdyUpKQ' },
             },
             { fixture: 'dashboard/get-user-artists-by-spec.json' }
         ).as('getUserArtists');

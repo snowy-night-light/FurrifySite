@@ -13,6 +13,11 @@ import { UserScopeEntity } from "../../../base/user-scope-entity.interface";
 import { PatchRequest } from "../../../base/patch-request.interface";
 import { Page } from "../../../base/page.interface";
 
+export interface PutBookWorkerTaskRequest {
+    formatReferenceIds?: Record<string, string>;
+    activeWorkerTaskId?: string;
+}
+
 export interface CreateTagRequest extends CreateRequest {
     category: EntityIdRequest;
     name?: string;
@@ -21,82 +26,6 @@ export interface CreateTagRequest extends CreateRequest {
 
 export interface EntityIdRequest {
     id?: string;
-}
-
-export interface ArtistDTO extends UserScopeEntity {
-    id?: string;
-    version?: number;
-    modifiedBy?: string;
-    modifiedAt?: Date;
-    createdBy?: string;
-    createdAt?: Date;
-    ownerId?: string;
-    nicknames?: Array<ArtistNickname>;
-    sources?: Array<SourceDTO>;
-    avatar?: MediaDTO;
-    library?: any;
-}
-
-export interface ArtistNickname {
-    nickname: string;
-    priority?: number;
-}
-
-export interface BookChapterDTO extends UserScopeEntity {
-    id?: string;
-    version?: number;
-    modifiedBy?: string;
-    modifiedAt?: Date;
-    createdBy?: string;
-    createdAt?: Date;
-    ownerId?: string;
-    title?: string;
-    book?: BookDTO;
-    versions?: Array<BookChapterVersionDTO>;
-}
-
-export interface BookChapterVersionDTO extends UserScopeEntity {
-    id?: string;
-    version?: number;
-    modifiedBy?: string;
-    modifiedAt?: Date;
-    createdBy?: string;
-    createdAt?: Date;
-    ownerId?: string;
-    chapterVersion?: number;
-    content?: string;
-    authorNotesEnd?: string;
-    authorNotesStart?: string;
-    chapter?: BookChapterDTO;
-}
-
-export interface BookDTO extends UserScopeEntity {
-    id?: string;
-    version?: number;
-    modifiedBy?: string;
-    modifiedAt?: Date;
-    createdBy?: string;
-    createdAt?: Date;
-    ownerId?: string;
-    title?: string;
-    description?: string;
-    cover?: MediaDTO;
-    chapters?: Array<BookChapterDTO>;
-    tags?: Array<TagDTO>;
-    artists?: Array<ArtistDTO>;
-    library?: any;
-}
-
-export interface CollectionDTO extends UserScopeEntity {
-    id?: string;
-    version?: number;
-    modifiedBy?: string;
-    modifiedAt?: Date;
-    createdBy?: string;
-    createdAt?: Date;
-    ownerId?: string;
-    title?: string;
-    library?: any;
 }
 
 export interface LibraryDTO extends UserScopeEntity {
@@ -108,58 +37,12 @@ export interface LibraryDTO extends UserScopeEntity {
     createdAt?: Date;
     ownerId?: string;
     title?: string;
-    posts?: Array<PostDTO>;
-    tags?: Array<TagDTO>;
-    artists?: Array<ArtistDTO>;
-    collections?: Array<CollectionDTO>;
-    books?: Array<BookDTO>;
+    likesEnabled?: boolean;
+    dislikesEnabled?: boolean;
+    scheduledForRemoval?: boolean;
+    contentRemoval?: Array<string>;
+    removalInProgress?: boolean;
 }
-
-export interface MediaDTO extends UserScopeEntity {
-    id?: string;
-    version?: number;
-    modifiedBy?: string;
-    modifiedAt?: Date;
-    createdBy?: string;
-    createdAt?: Date;
-    ownerId?: string;
-    priority?: number;
-    fileReferenceId?: string;
-    sources?: Array<SourceDTO>;
-}
-
-export interface PostDTO extends UserScopeEntity {
-    id?: string;
-    version?: number;
-    modifiedBy?: string;
-    modifiedAt?: Date;
-    createdBy?: string;
-    createdAt?: Date;
-    ownerId?: string;
-    title?: string;
-    description?: string;
-    tags?: Array<TagDTO>;
-    artists?: Array<ArtistDTO>;
-    displayMediaList?: Array<MediaDTO>;
-    attachments?: Array<MediaDTO>;
-    sources?: Array<SourceDTO>;
-    collections?: Array<CollectionDTO>;
-    library?: any;
-}
-
-export interface SourceDTO extends UserScopeEntity {
-    id?: string;
-    version?: number;
-    modifiedBy?: string;
-    modifiedAt?: Date;
-    createdBy?: string;
-    createdAt?: Date;
-    ownerId?: string;
-    data?: Record<string, any>;
-    strategy?: SourceStrategy;
-}
-
-export type SourceStrategy = any;
 
 export interface TagAliasDTO extends UserScopeEntity {
     id?: string;
@@ -212,8 +95,20 @@ export interface CreateTagAliasRequest extends CreateRequest {
 }
 
 export interface CreateSourceRequest extends CreateRequest {
-    data?: Record<string, any>;
-    strategy: SourceStrategy;
+    data?: Record<string, Record<string, unknown>>;
+    strategy: string;
+}
+
+export interface SourceDTO extends UserScopeEntity {
+    id?: string;
+    version?: number;
+    modifiedBy?: string;
+    modifiedAt?: Date;
+    createdBy?: string;
+    createdAt?: Date;
+    ownerId?: string;
+    data?: Record<string, Record<string, unknown>>;
+    strategy?: string;
 }
 
 export interface CreatePostRequest extends CreateRequest {
@@ -227,14 +122,94 @@ export interface CreatePostRequest extends CreateRequest {
     library: EntityIdRequest;
 }
 
+export interface ArtistDTO extends UserScopeEntity {
+    id?: string;
+    version?: number;
+    modifiedBy?: string;
+    modifiedAt?: Date;
+    createdBy?: string;
+    createdAt?: Date;
+    ownerId?: string;
+    externalId?: string;
+    nicknames?: Array<ArtistNickname>;
+    bioHtml?: string;
+    followersCount?: number;
+    sources?: Array<SourceDTO>;
+    avatar?: MediaDTO;
+    library?: LibraryDTO;
+    externalUpdatedAt?: Date;
+}
+
+export interface ArtistNickname {
+    nickname: string;
+    priority?: number;
+}
+
+export interface CollectionDTO extends UserScopeEntity {
+    id?: string;
+    version?: number;
+    modifiedBy?: string;
+    modifiedAt?: Date;
+    createdBy?: string;
+    createdAt?: Date;
+    ownerId?: string;
+    title?: string;
+    posts?: Array<PostDTO>;
+    library?: LibraryDTO;
+}
+
+export interface MediaDTO extends UserScopeEntity {
+    id?: string;
+    version?: number;
+    modifiedBy?: string;
+    modifiedAt?: Date;
+    createdBy?: string;
+    createdAt?: Date;
+    ownerId?: string;
+    priority?: number;
+    fileReferenceId?: string;
+    externalUpdatedAt?: Date;
+    sources?: Array<SourceDTO>;
+}
+
+export interface PostDTO extends UserScopeEntity {
+    id?: string;
+    version?: number;
+    modifiedBy?: string;
+    modifiedAt?: Date;
+    createdBy?: string;
+    createdAt?: Date;
+    ownerId?: string;
+    title?: string;
+    description?: string;
+    tags?: Array<TagDTO>;
+    artists?: Array<ArtistDTO>;
+    displayMediaList?: Array<MediaDTO>;
+    attachments?: Array<MediaDTO>;
+    sources?: Array<SourceDTO>;
+    collections?: Array<CollectionDTO>;
+    library?: LibraryDTO;
+}
+
 export interface CreateMediaRequest extends CreateRequest {
     priority: number;
     fileReferenceId: string;
     sources?: Array<EntityIdRequest>;
+    externalUpdatedAt?: Date;
 }
 
 export interface CreateLibraryRequest extends CreateRequest {
     title: string;
+    likesEnabled: boolean;
+    dislikesEnabled: boolean;
+}
+
+export enum LibraryContent {
+    BOOKS = "BOOKS",
+    POSTS = "POSTS",
+    COLLECTIONS = "COLLECTIONS",
+    TAGS = "TAGS",
+    ARTISTS = "ARTISTS"
 }
 
 export interface CreateCollectionRequest extends CreateRequest {
@@ -243,32 +218,146 @@ export interface CreateCollectionRequest extends CreateRequest {
     library?: EntityIdRequest;
 }
 
+export enum BookRating {
+    UNRATED = "UNRATED",
+    SAFE = "SAFE",
+    TEEN = "TEEN",
+    MATURE = "MATURE",
+    EXPLICIT = "EXPLICIT"
+}
+
+export enum BookStatus {
+    COMPLETED = "COMPLETED",
+    ON_HOLD = "ON_HOLD",
+    IN_PROGRESS = "IN_PROGRESS",
+    CANCELED = "CANCELED"
+}
+
 export interface CreateBookRequest extends CreateRequest {
+    externalId?: string;
     title: string;
-    description: string;
+    descriptionHtml: string;
+    shortDescriptionHtml: string;
     cover?: EntityIdRequest;
-    library?: EntityIdRequest;
+    sequels?: Array<EntityIdRequest>;
+    prequels?: Array<EntityIdRequest>;
+    status: BookStatus;
+    rating: BookRating;
+    views: number;
+    likes?: number | null;
+    dislikes?: number | null;
+    library: EntityIdRequest;
     tags?: Array<EntityIdRequest>;
     artists?: Array<EntityIdRequest>;
+    sources?: Array<EntityIdRequest>;
+    publishDate?: Date;
+    externalUpdatedAt?: Date;
+}
+
+export interface BookChapterDTO extends UserScopeEntity {
+    id?: string;
+    version?: number;
+    modifiedBy?: string;
+    modifiedAt?: Date;
+    createdBy?: string;
+    createdAt?: Date;
+    ownerId?: string;
+    title?: string;
+    externalId?: string;
+    chapterNumber?: number;
+    views?: number;
+    currentNumberOfWords?: number;
+    sources?: Array<SourceDTO>;
+    versions?: Array<BookChapterVersionDTO>;
+    versionsCount?: number;
+    publishDate?: Date;
+}
+
+export interface BookChapterVersionDTO extends UserScopeEntity {
+    id?: string;
+    version?: number;
+    modifiedBy?: string;
+    modifiedAt?: Date;
+    createdBy?: string;
+    createdAt?: Date;
+    ownerId?: string;
+    chapterVersion?: number;
+    contentHtml?: string;
+    authorNotesEnd?: string;
+    authorNotesStart?: string;
+    contentStylesheet?: string;
+    wordCount?: number;
+    contentUpdatedAt?: Date;
+    media?: Array<MediaDTO>;
+    mediaMissing?: boolean;
+}
+
+export interface BookDTO extends UserScopeEntity {
+    id?: string;
+    version?: number;
+    modifiedBy?: string;
+    modifiedAt?: Date;
+    createdBy?: string;
+    createdAt?: Date;
+    ownerId?: string;
+    title?: string;
+    externalId?: string;
+    descriptionHtml?: string;
+    shortDescriptionHtml?: string;
+    cover?: MediaDTO;
+    prequels?: Array<string>;
+    sequels?: Array<string>;
+    totalWordCount?: number;
+    views?: number;
+    likes?: number | null;
+    dislikes?: number | null;
+    status?: BookStatus;
+    rating?: BookRating;
+    chapters?: Array<BookChapterDTO>;
+    chaptersCount?: number;
+    tags?: Array<TagDTO>;
+    artists?: Array<ArtistDTO>;
+    sources?: Array<SourceDTO>;
+    library?: LibraryDTO;
+    formatReferenceIds?: Record<string, string>;
+    activeWorkerTaskId?: string;
+    publishDate?: Date;
+    externalUpdatedAt?: Date;
+    needsBookFileGeneration?: boolean;
+    generationRetryCount?: number;
+    fileGenerationFailed?: boolean;
 }
 
 export interface CreateBookChapterRequest extends CreateRequest {
+    externalId?: string;
     title: string;
+    views: number;
     book: EntityIdRequest;
+    sources?: Array<EntityIdRequest>;
+    chapterNumber: number;
+    publishDate?: Date;
 }
 
 export interface CreateBookChapterVersionRequest extends CreateRequest {
-    content: string;
+    contentHtml: string;
+    contentStylesheet?: string;
     authorNotesEnd?: string;
     authorNotesStart?: string;
     chapter: EntityIdRequest;
+    contentUpdatedAt?: Date;
+    mediaMissing?: boolean;
+    media?: Array<EntityIdRequest>;
 }
 
 export interface CreateArtistRequest extends CreateRequest {
+    externalId?: string;
     nicknames: Array<ArtistNickname>;
     sources?: Array<EntityIdRequest>;
+    followersCount: number;
+    bioHtml?: string;
     avatar?: EntityIdRequest;
     library?: EntityIdRequest;
+    externalUpdatedAt?: Date;
 }
 
 export interface PatchTagRequest extends PatchRequest {
@@ -289,8 +378,8 @@ export interface PatchTagAliasRequest extends PatchRequest {
 }
 
 export interface PatchSourceRequest extends PatchRequest {
-    data?: Record<string, any>;
-    sourceStrategy?: SourceStrategy;
+    data?: Record<string, Record<string, unknown>>;
+    sourceStrategy?: string;
 }
 
 export interface PatchPostRequest extends PatchRequest {
@@ -308,10 +397,13 @@ export interface PatchMediaRequest extends PatchRequest {
     priority?: number;
     fileReferenceId?: string;
     sources?: Array<EntityIdRequest>;
+    externalUpdatedAt?: Date;
 }
 
 export interface PatchLibraryRequest extends PatchRequest {
     title?: string;
+    likesEnabled?: boolean;
+    dislikesEnabled?: boolean;
 }
 
 export interface PatchCollectionRequest extends PatchRequest {
@@ -322,34 +414,60 @@ export interface PatchCollectionRequest extends PatchRequest {
 
 export interface PatchBookRequest extends PatchRequest {
     title?: string;
-    description?: string;
+    externalId?: string;
+    descriptionHtml?: string;
+    shortDescriptionHtml?: string;
     cover?: EntityIdRequest;
+    sequels?: Array<EntityIdRequest>;
+    prequels?: Array<EntityIdRequest>;
+    status?: BookStatus;
+    rating?: BookRating;
     library?: EntityIdRequest;
+    likes?: number;
+    dislikes?: number;
+    views?: number;
     tags?: Array<EntityIdRequest>;
     artists?: Array<EntityIdRequest>;
+    sources?: Array<EntityIdRequest>;
+    publishDate?: Date;
+    externalUpdatedAt?: Date;
 }
 
 export interface PatchBookChapterRequest extends PatchRequest {
     title?: string;
+    externalId?: string;
+    chapterNumber?: number;
+    views?: number;
     book?: EntityIdRequest;
+    sources?: Array<EntityIdRequest>;
+    publishDate?: Date;
 }
 
 export interface PatchBookChapterVersionRequest extends PatchRequest {
-    content?: string;
+    contentHtml?: string;
+    contentStylesheet?: string;
     authorNotesEnd?: string;
     authorNotesStart?: string;
     chapter?: EntityIdRequest;
+    contentUpdatedAt?: Date;
+    media?: Array<EntityIdRequest>;
+    mediaMissing?: boolean;
 }
 
 export interface PatchArtistRequest extends PatchRequest {
     nicknames?: Array<ArtistNickname>;
+    externalId?: string;
     sources?: Array<EntityIdRequest>;
+    bioHtml?: string | null;
+    followersCount?: number;
     avatar?: EntityIdRequest;
     library?: EntityIdRequest;
+    externalUpdatedAt?: Date;
 }
 
 export interface DailyUserStatisticsChartData {
     date?: Date;
+    newBooksCount?: number;
     newPostsCount?: number;
     newCollectionsCount?: number;
     newTagsCount?: number;
@@ -358,6 +476,7 @@ export interface DailyUserStatisticsChartData {
 
 export interface UserStatisticsDto {
     postsCount?: number;
+    booksCount?: number;
     collectionsCount?: number;
     librariesCount?: number;
     tagsCount?: number;
@@ -377,70 +496,81 @@ export interface Pageable {
 }
 
 export interface PageMetadata {
-    size?: number;
-    number?: number;
-    totalElements?: number;
-    totalPages?: number;
+    size: number;
+    number: number;
+    totalElements: number;
+    totalPages: number;
 }
 
 export interface PagedModelTagDTO extends Page<TagDTO> {
-    content?: Array<TagDTO>;
-    page?: PageMetadata;
+    content: Array<TagDTO>;
+    page: PageMetadata;
 }
 
 export interface PagedModelTagCategoryDTO extends Page<TagCategoryDTO> {
-    content?: Array<TagCategoryDTO>;
-    page?: PageMetadata;
+    content: Array<TagCategoryDTO>;
+    page: PageMetadata;
 }
 
 export interface PagedModelTagAliasDTO extends Page<TagAliasDTO> {
-    content?: Array<TagAliasDTO>;
-    page?: PageMetadata;
+    content: Array<TagAliasDTO>;
+    page: PageMetadata;
 }
 
 export interface PagedModelSourceDTO extends Page<SourceDTO> {
-    content?: Array<SourceDTO>;
-    page?: PageMetadata;
+    content: Array<SourceDTO>;
+    page: PageMetadata;
 }
 
 export interface PagedModelPostDTO extends Page<PostDTO> {
-    content?: Array<PostDTO>;
-    page?: PageMetadata;
+    content: Array<PostDTO>;
+    page: PageMetadata;
 }
 
 export interface PagedModelMediaDTO extends Page<MediaDTO> {
-    content?: Array<MediaDTO>;
-    page?: PageMetadata;
+    content: Array<MediaDTO>;
+    page: PageMetadata;
 }
 
 export interface PagedModelLibraryDTO extends Page<LibraryDTO> {
-    content?: Array<LibraryDTO>;
-    page?: PageMetadata;
+    content: Array<LibraryDTO>;
+    page: PageMetadata;
+}
+
+export interface LibraryStatisticsDto {
+    libraryId?: string;
+    booksCount?: number;
+    chaptersCount?: number;
+    postsCount?: number;
+    collectionsCount?: number;
+    tagsCount?: number;
+    tagCategoriesCount?: number;
+    artistsCount?: number;
 }
 
 export interface PagedModelCollectionDTO extends Page<CollectionDTO> {
-    content?: Array<CollectionDTO>;
-    page?: PageMetadata;
+    content: Array<CollectionDTO>;
+    page: PageMetadata;
 }
 
 export interface PagedModelBookDTO extends Page<BookDTO> {
-    content?: Array<BookDTO>;
-    page?: PageMetadata;
+    content: Array<BookDTO>;
+    page: PageMetadata;
 }
 
 export interface PagedModelBookChapterDTO extends Page<BookChapterDTO> {
-    content?: Array<BookChapterDTO>;
-    page?: PageMetadata;
+    content: Array<BookChapterDTO>;
+    page: PageMetadata;
 }
 
 export interface PagedModelBookChapterVersionDTO extends Page<BookChapterVersionDTO> {
-    content?: Array<BookChapterVersionDTO>;
-    page?: PageMetadata;
+    content: Array<BookChapterVersionDTO>;
+    page: PageMetadata;
 }
 
 export interface PagedModelArtistDTO extends Page<ArtistDTO> {
-    content?: Array<ArtistDTO>;
-    page?: PageMetadata;
+    content: Array<ArtistDTO>;
+    page: PageMetadata;
 }
 
 /** Request Options for Angular HttpClient requests */

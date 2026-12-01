@@ -1,13 +1,14 @@
 import {BaseEntity} from '../../../openapi/base/base-entity.interface';
 import {Page} from '../../../openapi/base/page.interface';
 import {Signal, signal} from '@angular/core';
+import {HttpHeaders} from '@angular/common/http';
 import {PagedRestService} from '../../../openapi/base/paged-rest-service.interface';
 import {CreateRequest} from '../../../openapi/base/create-request.interface';
 import {PatchRequest} from '../../../openapi/base/patch-request.interface';
-import {Observable, defer, tap} from 'rxjs';
-import {finalize, switchMap, map} from 'rxjs/operators';
+import {Observable, tap} from 'rxjs';
+import {defaultIfEmpty, switchMap, map} from 'rxjs/operators';
 import { Pageable } from "../../../openapi/base/pageable.interface";
-import {buildSpecString, EntitySpecification} from '../specification';
+import {buildSpecString, encodeSpecString, EntitySpecification, SPEC_HEADER} from '../specification';
 import {BaseDataSource} from '../base-data-source';
 
 export class CrudDataSource<DTO extends BaseEntity, CREATE_REQ extends CreateRequest, PATCH_REQ extends PatchRequest> extends BaseDataSource {
@@ -43,10 +44,29 @@ export class CrudDataSource<DTO extends BaseEntity, CREATE_REQ extends CreateReq
 
         const specification = this.specification();
         if (specification) {
-            specString = buildSpecString(specification) ?? ''
+            specString = buildSpecString(specification) ?? '';
         }
 
-        return this.service.getAllPaged(this.pageable(), btoa(specString)).pipe(this.track(), tap(response => {
+        let headers = new HttpHeaders();
+        if (specString) {
+            headers = headers.set(SPEC_HEADER, encodeSpecString(specString));
+        }
+
+        const pageable = this.pageable();
+
+        return this.service.getAllPaged(pageable, 'body', {headers}).pipe(this.trackExclusive(), map(response => {
+            const rawResponse = response as any;
+            if (rawResponse && !rawResponse.page && (typeof rawResponse.totalElements === 'number' || typeof rawResponse.totalPages === 'number')) {
+                // Normalize standard Spring Data Page root properties into HATEOAS PagedModel format
+                rawResponse.page = {
+                    size: rawResponse.size,
+                    number: rawResponse.number,
+                    totalElements: rawResponse.totalElements,
+                    totalPages: rawResponse.totalPages
+                };
+            }
+            return rawResponse as Page<DTO>;
+        }), tap(response => {
             this.page.set(response);
         }));
     }
@@ -69,8 +89,11 @@ export class CrudDataSource<DTO extends BaseEntity, CREATE_REQ extends CreateReq
 
     protected fetchAfter<O>(): (source: Observable<O>) => Observable<O> {
         return (source: Observable<O>) => source.pipe(
+            // The follow-up list read may be superseded by a newer one (completing empty); the write itself
+            // still succeeded, so always emit its result.
             switchMap((value) => this.fetch().pipe(
-                map(() => value)
+                map(() => value),
+                defaultIfEmpty(value)
             ))
         );
     }

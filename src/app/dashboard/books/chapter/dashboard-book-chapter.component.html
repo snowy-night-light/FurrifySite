@@ -1,0 +1,220 @@
+@if (chapter()) {
+    <div class="w-full max-w-4xl mx-auto flex flex-col gap-6 pb-24">
+
+        <!-- Back Navigation + chapter actions -->
+        <div class="-mb-2 mt-2 flex flex-wrap items-center justify-between gap-2">
+            <button class="btn btn-ghost px-2 text-base-content/70 hover:text-base-content text-base font-semibold max-w-full min-w-0 justify-start" routerLink="../../">
+                <i class="bi bi-arrow-left text-xl shrink-0"></i>
+                <span class="truncate">{{ 'app.dashboard.books.chapter.backTo' | translate }} {{ book()?.title || 'book' }}</span>
+            </button>
+            <div class="flex flex-wrap items-center gap-2">
+                <button class="edit-chapter-btn btn btn-ghost btn-sm" (click)="openEditChapterModal()">
+                    <i class="bi bi-pencil"></i> {{ 'app.dashboard.books.editor.editChapter' | translate }}
+                </button>
+                @if (currentVersion()) {
+                    <button class="edit-version-btn btn btn-ghost btn-sm" (click)="openEditVersionModal()">
+                        <i class="bi bi-pencil-square"></i> {{ 'app.dashboard.books.editor.editVersion' | translate:{ version: currentVersion()?.chapterVersion } }}
+                    </button>
+                }
+                <button class="add-version-btn btn btn-primary btn-sm font-bold" (click)="openCreateVersionModal()">
+                    <i class="bi bi-plus-lg"></i> {{ 'app.dashboard.books.editor.newVersion' | translate }}
+                </button>
+            </div>
+        </div>
+
+        @if (currentVersion(); as version) {
+            <!-- Toolbar -->
+            <div class="bg-base-100 p-3 sm:p-4 rounded-2xl border border-base-200 shadow-sm flex flex-wrap gap-3 sm:gap-4 justify-between items-center">
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
+                    <ui-refresh-button [isRefreshing]="isVersionsFetching()" (refresh)="refreshVersions()"></ui-refresh-button>
+                    <span class="font-semibold text-base-content/70">{{ 'app.dashboard.books.chapter.version' | translate }}:</span>
+                    <select class="select select-bordered select-sm w-auto min-w-36 max-w-full" [ngModel]="selectedVersionId()" (ngModelChange)="pickVersion($event)">
+                        @for (v of sortedVersions(); track v.id) {
+                            <option [value]="v.id">v{{ v.chapterVersion }} ({{ v.contentUpdatedAt | date:'shortDate' }})</option>
+                        }
+                    </select>
+
+                    @if (sortedVersions().length > 1) {
+                        <button class="btn" [class.btn-primary]="compareMode()" (click)="toggleCompareMode()">
+                            <i class="bi bi-arrow-left-right"></i> {{ 'app.dashboard.books.chapter.compare' | translate }}
+                        </button>
+                    }
+                </div>
+
+                @if (compareMode()) {
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-base-200 px-3 py-1.5 rounded-lg max-w-full">
+                        <span class="font-semibold text-base-content/70 text-xs uppercase tracking-wider">{{ 'app.dashboard.books.chapter.compareWith' | translate }}:</span>
+                        <select class="select select-bordered select-sm bg-base-100 w-auto min-w-36 max-w-full" [ngModel]="compareVersionId()" (ngModelChange)="compareVersionId.set($event)">
+                            @for (v of sortedVersions(); track v.id) {
+                                <option [value]="v.id" [disabled]="v.id === selectedVersionId()">v{{ v.chapterVersion }} ({{ v.contentUpdatedAt | date:'shortDate' }})</option>
+                            }
+                        </select>
+                    </div>
+                }
+
+                <div class="text-sm font-mono text-base-content/50">
+                    {{ version.wordCount | number }} {{ 'app.dashboard.books.chapter.words' | translate }}
+                </div>
+            </div>
+
+            <!-- Reading Area -->
+            <div class="bg-base-100 rounded-2xl border border-base-200 shadow-sm p-4 sm:p-8 lg:p-12 mt-4 relative min-h-[40vh] min-w-0">
+                @if (isVersionsFetching()) {
+                    <div class="absolute inset-0 z-10 flex items-center justify-center bg-base-100/50 backdrop-blur-sm rounded-2xl">
+                        <span class="loading loading-spinner w-20 h-20 text-primary"></span>
+                    </div>
+                }
+
+                <h1 class="text-2xl sm:text-4xl font-bold mb-4 text-center break-words [overflow-wrap:anywhere]">{{ chapter()?.title }}</h1>
+
+                @if (version.mediaMissing) {
+                    <div class="alert alert-warning bg-warning/10 border-none text-sm mb-6 text-base-content">
+                        <i class="bi bi-image-alt text-warning"></i>
+                        <span>{{ 'app.dashboard.books.chapter.mediaMissing' | translate }}</span>
+                    </div>
+                }
+
+                @if (chapter()?.sources && chapter()!.sources!.length > 0) {
+                    <div class="flex justify-center flex-wrap gap-3 mb-8">
+                        @for (source of chapter()?.sources; track source.id) {
+                            @if ($any(source.data)?.url; as url) {
+                                <a [href]="url" target="_blank" rel="noopener noreferrer" class="btn bg-base-200 hover:bg-base-300 border-none shadow-sm flex gap-2 text-base p-2 h-auto min-h-0">
+                                    <img [src]="'https://www.google.com/s2/favicons?domain=' + url + '&sz=128'" alt="Source icon" class="w-6 h-6 object-contain rounded-sm bg-white"
+                                         #img (error)="img.hidden = true; fallback.hidden = false">
+                                    <div #fallback hidden class="flex items-center gap-2 px-2">
+                                        <i class="bi bi-question-square text-xl opacity-50"></i>
+                                        <span class="font-bold capitalize">{{ source.strategy || 'Source' }}</span>
+                                    </div>
+                                </a>
+                            } @else {
+                                <div class="btn bg-base-200 border-none shadow-sm flex gap-2 text-base p-2 h-auto min-h-0 cursor-default">
+                                    <div class="flex items-center gap-2 px-2">
+                                        <i class="bi bi-question-square text-xl opacity-50"></i>
+                                        <span class="font-bold capitalize">{{ source.strategy || 'Source' }}</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                } @else {
+                    <div class="mb-8"></div>
+                }
+
+                @if (!compareMode()) {
+
+                    <!-- Author Notes Start -->
+                    @if (version.authorNotesStart) {
+                        <div class="alert alert-info shadow-sm mb-10 bg-info/10 text-base-content border-none rounded-xl">
+                            <div>
+                                <h3 class="font-bold flex items-center gap-2 mb-2">
+                                    <i class="bi bi-chat-quote-fill text-info"></i> {{ 'app.dashboard.books.chapter.authorsNoteStart' | translate }}
+                                </h3>
+                                <div class="prose prose-sm max-w-none" [innerHTML]="displayHtml(version.authorNotesStart)"></div>
+                            </div>
+                        </div>
+                    }
+
+                    <!-- Chapter Stylesheet -->
+                    @if (version.contentStylesheet) {
+                        <div [innerHTML]="getSafeStylesheet(version.contentStylesheet)"></div>
+                    }
+
+                    <!-- Chapter Content -->
+                    <div class="prose prose-lg max-w-none chapter-content" [innerHTML]="displayHtml(version.contentHtml)"></div>
+
+                    <!-- Author Notes End -->
+                    @if (version.authorNotesEnd) {
+                        <div class="alert alert-info shadow-sm mt-12 bg-info/10 text-base-content border-none rounded-xl">
+                            <div>
+                                <h3 class="font-bold flex items-center gap-2 mb-2">
+                                    <i class="bi bi-chat-quote-fill text-info"></i> {{ 'app.dashboard.books.chapter.authorsNoteEnd' | translate }}
+                                </h3>
+                                <div class="prose prose-sm max-w-none" [innerHTML]="displayHtml(version.authorNotesEnd)"></div>
+                            </div>
+                        </div>
+                    }
+
+                } @else {
+                    <!-- Compare Mode -->
+                    @if (versionDiff(); as diff) {
+                        <div class="flex flex-wrap items-center gap-3 mb-6 text-sm">
+                            <span class="font-semibold">
+                                v{{ compareVersion()?.chapterVersion }} <i class="bi bi-arrow-right"></i> v{{ currentVersion()?.chapterVersion }}
+                            </span>
+                            @if (diff.addedWords + diff.removedWords === 0) {
+                                <span class="badge badge-ghost">{{ 'app.dashboard.books.chapter.noTextChanges' | translate }}</span>
+                            } @else {
+                                <span class="badge badge-success badge-soft">+{{ diff.addedWords | number }} {{ 'app.dashboard.books.chapter.wordsAdded' | translate }}</span>
+                                <span class="badge badge-error badge-soft">−{{ diff.removedWords | number }} {{ 'app.dashboard.books.chapter.wordsRemoved' | translate }}</span>
+                            }
+                            @if (diff.coarse) {
+                                <span class="text-xs text-base-content/60">
+                                    <i class="bi bi-info-circle"></i> {{ 'app.dashboard.books.chapter.diffTooLarge' | translate }}
+                                </span>
+                            }
+                        </div>
+
+                        <div role="tablist" class="tabs tabs-box tabs-sm mb-4 lg:hidden w-fit">
+                            <button type="button" role="tab" class="tab" [class.tab-active]="compareSide() === 'old'" (click)="compareSide.set('old')">
+                                v{{ compareVersion()?.chapterVersion }} <span class="ml-1 text-error">−{{ diff.removedWords | number }}</span>
+                            </button>
+                            <button type="button" role="tab" class="tab" [class.tab-active]="compareSide() === 'new'" (click)="compareSide.set('new')">
+                                v{{ currentVersion()?.chapterVersion }} <span class="ml-1 text-success">+{{ diff.addedWords | number }}</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 version-diff">
+                            <div [class.max-lg:hidden]="compareSide() !== 'old'">
+                                <h3 class="font-bold mb-4 bg-error/10 text-error px-4 py-2 rounded-lg text-center">{{ 'app.dashboard.books.chapter.version' | translate }} {{ compareVersion()?.chapterVersion }}</h3>
+                                <div class="prose max-w-none chapter-content" [innerHTML]="diff.oldSafe"></div>
+                            </div>
+                            <div [class.max-lg:hidden]="compareSide() !== 'new'">
+                                <h3 class="font-bold mb-4 bg-success/10 text-success px-4 py-2 rounded-lg text-center">{{ 'app.dashboard.books.chapter.version' | translate }} {{ currentVersion()?.chapterVersion }}</h3>
+                                <div class="prose max-w-none chapter-content" [innerHTML]="diff.newSafe"></div>
+                            </div>
+                        </div>
+                    }
+                }
+
+            </div>
+
+            <div class="fixed bottom-0 left-0 w-full h-1.5 bg-base-200 z-50">
+                <div class="h-full bg-primary transition-all duration-100 ease-out" [style.width.%]="scrollProgress()"></div>
+            </div>
+        } @else {
+            @if (isVersionsFetching()) {
+                <div class="w-full flex justify-center p-12 mt-8">
+                    <span class="loading loading-spinner w-14 h-14 text-primary"></span>
+                </div>
+            } @else {
+                <div class="bg-base-100 rounded-2xl border border-base-200 shadow-sm p-12 mt-4 text-center">
+                    <i class="bi bi-file-earmark-x text-6xl text-base-content/20 mb-4 block"></i>
+                    <h2 class="text-2xl font-bold mb-2">{{ 'app.dashboard.books.chapter.noContentAvailable' | translate }}</h2>
+                    <p class="text-base-content/70">{{ 'app.dashboard.books.chapter.noChapter' | translate }}</p>
+                    <button class="btn btn-primary mt-6" (click)="openCreateVersionModal()">
+                        <i class="bi bi-plus-lg"></i> {{ 'app.dashboard.books.editor.addFirstVersion' | translate }}
+                    </button>
+                </div>
+            }
+        }
+    </div>
+} @else {
+    <div class="w-full flex justify-center p-12">
+        <span class="loading loading-spinner w-14 h-14 text-primary"></span>
+    </div>
+}
+
+<ui-modal-dialog #chapterDialog
+    [titleKey]="'app.dashboard.books.editor.editChapter'"
+    [component]="DashboardChapterEdit"
+    [data]="chapterDialogData()"
+    class="edit-chapter-dialog"
+    [onSave]="onChapterSave"></ui-modal-dialog>
+
+<ui-modal-dialog #versionDialog
+    [titleKey]="versionDialogData()?.data?.mode === 'edit' ? 'app.dashboard.books.editor.editVersionTitle' : 'app.dashboard.books.editor.newVersion'"
+    [component]="DashboardVersionEdit"
+    [data]="versionDialogData()"
+    [boxClass]="'modal-box max-w-5xl w-11/12 focus:outline-none max-sm:w-full max-sm:max-w-none max-sm:h-dvh max-sm:max-h-dvh max-sm:rounded-none max-sm:p-4'"
+    class="edit-version-dialog"
+    [onSave]="onVersionSave"></ui-modal-dialog>

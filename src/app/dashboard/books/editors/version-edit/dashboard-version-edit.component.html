@@ -1,0 +1,42 @@
+<form class="flex flex-col gap-5 pt-2 pb-4">
+    @if (data().data.mode === 'create' && data().data.version.chapterVersion) {
+        <div class="alert alert-info bg-info/10 border-none text-sm py-2 text-base-content">
+            <i class="bi bi-info-circle text-info"></i>
+            <span>{{ 'app.dashboard.books.editor.newVersionBasedOn' | translate:{ version: data().data.version.chapterVersion } }}</span>
+        </div>
+    }
+
+    <ui-label [text]="'app.dashboard.books.editor.authorNotesStart' | translate">
+        <ui-html-editor [formField]="versionForm.authorNotesStart" [minHeight]="4" [headings]="false"
+                        [imageUpload]="uploadImage" [toDisplay]="toDisplay" [toStored]="toStored"></ui-html-editor>
+    </ui-label>
+
+    <div class="flex flex-col gap-1">
+        <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-semibold ml-1">{{ 'app.dashboard.books.editor.content' | translate }}</span>
+            <span class="text-xs font-mono text-base-content/50">{{ wordCount() | number }} {{ 'app.dashboard.books.chapter.words' | translate }}</span>
+        </div>
+        <ui-html-editor [formField]="versionForm.contentHtml" [minHeight]="22"
+                        [placeholder]="'app.dashboard.books.editor.contentPlaceholder' | translate"
+                        [imageUpload]="uploadImage" [toDisplay]="toDisplay" [toStored]="toStored"></ui-html-editor>
+        <span class="text-xs text-base-content/50 ml-1">{{ 'app.dashboard.books.editor.imageHint' | translate }}</span>
+    </div>
+
+    <ui-label [text]="'app.dashboard.books.editor.authorNotesEnd' | translate">
+        <ui-html-editor [formField]="versionForm.authorNotesEnd" [minHeight]="4" [headings]="false"
+                        [imageUpload]="uploadImage" [toDisplay]="toDisplay" [toStored]="toStored"></ui-html-editor>
+    </ui-label>
+
+    <div class="collapse collapse-arrow bg-base-200/50 border border-base-200 rounded-xl">
+        <input type="checkbox" />
+        <div class="collapse-title font-semibold">{{ 'app.dashboard.books.editor.moreOptions' | translate }}</div>
+        <div class="collapse-content flex flex-col gap-5">
+            <ui-label [text]="'app.dashboard.books.editor.contentUpdatedAt' | translate">
+                <ui-input-field [type]="'datetime-local'" [formField]="versionForm.contentUpdatedAt"></ui-input-field>
+            </ui-label>
+            <ui-label [text]="'app.dashboard.books.editor.stylesheet' | translate">
+                <ui-textarea [formField]="versionForm.contentStylesheet" [rows]="5" [code]="true" placeholder=".chapter-content p { text-indent: 2em; }"></ui-textarea>
+            </ui-label>
+        </div>
+    </div>
+</form>

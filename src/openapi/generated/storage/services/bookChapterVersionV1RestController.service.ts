@@ -26,16 +26,13 @@ export class BookChapterVersionV1RestControllerService implements PagedRestServi
         return context.set(this.clientContextToken, 'Storage');
     }
 
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<PagedModelBookChapterVersionDTO>;
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<PagedModelBookChapterVersionDTO>>;
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<PagedModelBookChapterVersionDTO>>;
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
-        const url = `${this.basePath}/v1/book/chapters/versions`;
+    getAllPaged(pageable: Pageable, observe?: 'body', options?: RequestOptions<'json'>): Observable<PagedModelBookChapterVersionDTO>;
+    getAllPaged(pageable: Pageable, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<PagedModelBookChapterVersionDTO>>;
+    getAllPaged(pageable: Pageable, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<PagedModelBookChapterVersionDTO>>;
+    getAllPaged(pageable: Pageable, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/v1/books/chapters/versions`;
 
         let params = new HttpParams();
-        if (spec != null) {
-            params = HttpParamsBuilder.addToHttpParams(params, spec, 'spec');
-        }
         if (pageable != null) {
             params = HttpParamsBuilder.addToHttpParams(params, pageable, 'pageable');
         }
@@ -65,7 +62,7 @@ export class BookChapterVersionV1RestControllerService implements PagedRestServi
     save(createBookChapterVersionRequest: CreateBookChapterVersionRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<BookChapterVersionDTO>>;
     save(createBookChapterVersionRequest: CreateBookChapterVersionRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<BookChapterVersionDTO>>;
     save(createBookChapterVersionRequest: CreateBookChapterVersionRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
-        const url = `${this.basePath}/v1/book/chapters/versions`;
+        const url = `${this.basePath}/v1/books/chapters/versions`;
 
         let headers: HttpHeaders;
         if (options?.headers instanceof HttpHeaders) {
@@ -92,11 +89,99 @@ export class BookChapterVersionV1RestControllerService implements PagedRestServi
         });
     }
 
+    saveBulk(requestBody: Array<CreateBookChapterVersionRequest>, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<BookChapterVersionDTO>>;
+    saveBulk(requestBody: Array<CreateBookChapterVersionRequest>, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<BookChapterVersionDTO>>>;
+    saveBulk(requestBody: Array<CreateBookChapterVersionRequest>, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<BookChapterVersionDTO>>>;
+    saveBulk(requestBody: Array<CreateBookChapterVersionRequest>, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/v1/books/chapters/versions/bulk`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Advertise the response content type declared in the spec
+        if (!headers.has('Accept')) {
+            headers = headers.set('Accept', 'application/json');
+        }
+        // Set Content-Type for JSON requests if not already set
+        if (!headers.has('Content-Type')) {
+            headers = headers.set('Content-Type', 'application/json');
+        }
+
+        return this.httpClient.request('post', url, {
+            body: requestBody,
+            observe,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
+    patchBulk(requestBody: Record<string, any>, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<BookChapterVersionDTO>>;
+    patchBulk(requestBody: Record<string, any>, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<BookChapterVersionDTO>>>;
+    patchBulk(requestBody: Record<string, any>, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<BookChapterVersionDTO>>>;
+    patchBulk(requestBody: Record<string, any>, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/v1/books/chapters/versions/bulk`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Advertise the response content type declared in the spec
+        if (!headers.has('Accept')) {
+            headers = headers.set('Accept', 'application/json');
+        }
+        // Set Content-Type for JSON requests if not already set
+        if (!headers.has('Content-Type')) {
+            headers = headers.set('Content-Type', 'application/json');
+        }
+
+        return this.httpClient.request('patch', url, {
+            body: requestBody,
+            observe,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
+    deleteBulk(requestBody: Array<string>, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    deleteBulk(requestBody: Array<string>, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    deleteBulk(requestBody: Array<string>, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    deleteBulk(requestBody: Array<string>, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/v1/books/chapters/versions/bulk`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Set Content-Type for JSON requests if not already set
+        if (!headers.has('Content-Type')) {
+            headers = headers.set('Content-Type', 'application/json');
+        }
+
+        return this.httpClient.request('delete', url, {
+            observe,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
     getById(id: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<BookChapterVersionDTO>;
     getById(id: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<BookChapterVersionDTO>>;
     getById(id: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<BookChapterVersionDTO>>;
     getById(id: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
-        const url = `${this.basePath}/v1/book/chapters/versions/${id}`;
+        const url = `${this.basePath}/v1/books/chapters/versions/${id}`;
 
         let headers: HttpHeaders;
         if (options?.headers instanceof HttpHeaders) {
@@ -122,7 +207,7 @@ export class BookChapterVersionV1RestControllerService implements PagedRestServi
     patch(id: string, patchBookChapterVersionRequest: PatchBookChapterVersionRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<BookChapterVersionDTO>>;
     patch(id: string, patchBookChapterVersionRequest: PatchBookChapterVersionRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<BookChapterVersionDTO>>;
     patch(id: string, patchBookChapterVersionRequest: PatchBookChapterVersionRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
-        const url = `${this.basePath}/v1/book/chapters/versions/${id}`;
+        const url = `${this.basePath}/v1/books/chapters/versions/${id}`;
 
         let headers: HttpHeaders;
         if (options?.headers instanceof HttpHeaders) {
@@ -153,7 +238,7 @@ export class BookChapterVersionV1RestControllerService implements PagedRestServi
     delete(id: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
     delete(id: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
     delete(id: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
-        const url = `${this.basePath}/v1/book/chapters/versions/${id}`;
+        const url = `${this.basePath}/v1/books/chapters/versions/${id}`;
 
         let headers: HttpHeaders;
         if (options?.headers instanceof HttpHeaders) {

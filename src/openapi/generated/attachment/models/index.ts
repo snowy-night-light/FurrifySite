@@ -27,6 +27,7 @@ export interface AttachmentFileDTO extends UserScopeEntity {
     createdAt?: Date;
     ownerId?: string;
     fileName?: string;
+    fileExtension?: string;
     fileHashes?: Array<AttachmentFileHashDTO>;
     mimeType?: string;
     uploadStatus?: FileUploadStatus;
@@ -34,11 +35,24 @@ export interface AttachmentFileDTO extends UserScopeEntity {
     fileUri?: string;
     thumbnailUri?: string;
     storageServiceId?: string;
+    originalMimeType?: string;
+    originalFileExtension?: string;
+    jxlConversionStatus?: JxlConversionStatus;
+    originalFileRemoved?: boolean;
+    originalMetadata?: Record<string, Record<string, unknown>>;
+    fallbackPath?: string;
+    thumbnailFallbackPath?: string;
 }
 
 export interface AttachmentFileHashDTO {
     type?: AttachmentFileHashType;
     hash?: string;
+    target?: AttachmentFileHashTarget;
+}
+
+export enum AttachmentFileHashTarget {
+    ORIGINAL = "ORIGINAL",
+    STORED = "STORED"
 }
 
 export enum AttachmentFileHashType {
@@ -49,6 +63,12 @@ export enum FileUploadStatus {
     NOT_UPLOADED = "NOT_UPLOADED",
     CORRUPTED = "CORRUPTED",
     UPLOADED = "UPLOADED"
+}
+
+export enum JxlConversionStatus {
+    CONVERTED = "CONVERTED",
+    FAILED = "FAILED",
+    NOT_APPLICABLE = "NOT_APPLICABLE"
 }
 
 export interface PatchAttachmentFileRequest extends PatchRequest {
@@ -63,15 +83,23 @@ export interface Pageable {
 }
 
 export interface PageMetadata {
-    size?: number;
-    number?: number;
-    totalElements?: number;
-    totalPages?: number;
+    size: number;
+    number: number;
+    totalElements: number;
+    totalPages: number;
 }
 
 export interface PagedModelAttachmentFileDTO extends Page<AttachmentFileDTO> {
-    content?: Array<AttachmentFileDTO>;
-    page?: PageMetadata;
+    content: Array<AttachmentFileDTO>;
+    page: PageMetadata;
+}
+
+export interface Status {
+    pending?: number;
+    converted?: number;
+    failed?: number;
+    notApplicable?: number;
+    originalsOnDisk?: number;
 }
 
 /** Request Options for Angular HttpClient requests */

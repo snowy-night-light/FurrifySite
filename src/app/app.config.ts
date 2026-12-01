@@ -2,43 +2,25 @@ import {ApplicationConfig, provideBrowserGlobalErrorListeners} from '@angular/co
 import {provideRouter} from '@angular/router';
 import {provideTranslateService} from '@ngx-translate/core';
 import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
-import {HttpInterceptorFn, provideHttpClient, withInterceptors} from '@angular/common/http';
+import {provideHttpClient, withInterceptors} from '@angular/common/http';
 import {routes} from './app.routes';
 import {
     provideKeycloak,
     withAutoRefreshToken,
     AutoRefreshTokenService,
-    UserActivityService,
-    INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG,
-    createInterceptorCondition,
-    IncludeBearerTokenCondition,
-    includeBearerTokenInterceptor
+    UserActivityService
 } from 'keycloak-angular';
 import {environment} from '../environments/environment';
 import {provideStorageClient} from '../openapi/generated/storage';
 import {provideAttachmentClient} from '../openapi/generated/attachment';
-
-const multipartFormDataInterceptor: HttpInterceptorFn = (req, next) => {
-    if (req.body instanceof FormData) {
-        const modifiedReq = req.clone({
-            headers: req.headers.delete('Content-Type')
-        });
-        return next(modifiedReq);
-    }
-    return next(req);
-};
-
-const urlCondition = createInterceptorCondition<IncludeBearerTokenCondition>({
-    urlPattern: /^(https?:\/\/(localhost:8080|.*\.furrify\.site))(\/.*)?$/i,
-    bearerPrefix: 'Bearer'
-});
-
-const isCypress = !!(window as any).Cypress;
-const interceptors = isCypress ? [] : [includeBearerTokenInterceptor];
+import {provideWorkerClient} from '../openapi/generated/worker';
+import {appInterceptors, multipartFormDataInterceptor, provideBearerTokenConfig} from './app.interceptors';
+import {provideUploadClient} from '../store/common/upload';
 
 export const appConfig: ApplicationConfig = {
     providers: [
-        provideHttpClient(withInterceptors([...interceptors, multipartFormDataInterceptor])),
+        provideHttpClient(withInterceptors([...appInterceptors, multipartFormDataInterceptor])),
+        provideUploadClient(),
         provideTranslateService({
             loader: provideTranslateHttpLoader({prefix: '/translations/', suffix: '.json'}),
             fallbackLang: 'en-US',
@@ -50,6 +32,9 @@ export const appConfig: ApplicationConfig = {
         provideAttachmentClient({
             basePath: environment.gatewayUrl + '/attachments',
         }),
+        provideWorkerClient({
+            basePath: environment.gatewayUrl + '/workers',
+        }),
         provideKeycloak({
             config: {
                 url: environment.keycloakUrl,
@@ -58,7 +43,12 @@ export const appConfig: ApplicationConfig = {
             },
             initOptions: {
                 onLoad: 'check-sso',
-                silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html'
+                silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
+                // The session-check iframe is loaded before the login callback is processed and has no timeout,
+                // so a slow Keycloak delays (or blocks) startup; token refresh already detects ended sessions.
+                checkLoginIframe: false,
+                // Default 10s; give a busy Keycloak more time for the silent check-sso before treating it as failed.
+                messageReceiveTimeout: 30000
             },
             features: [
                 withAutoRefreshToken({
@@ -71,10 +61,7 @@ export const appConfig: ApplicationConfig = {
                 UserActivityService
             ]
         }),
-        {
-            provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG,
-            useValue: [urlCondition]
-        },
+        provideBearerTokenConfig(),
         provideBrowserGlobalErrorListeners(),
         provideRouter(routes)
     ]
