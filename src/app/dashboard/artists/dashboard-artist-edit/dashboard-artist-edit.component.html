@@ -7,12 +7,12 @@
                 <div class="avatar" [class.placeholder]="!avatarPreviewUrl() && !data.data.avatar?.fileReferenceId">
                     @if (avatarPreviewUrl()) {
                         <div class="w-16 h-16 rounded-full overflow-hidden">
-                            <img [src]="avatarPreviewUrl()" alt="Avatar" class="w-full h-full object-cover" />
+                            <img [ngSrc]="avatarPreviewUrl() ?? ''" fill="" [alt]="'app.dashboard.books.browse.avatar' | translate" class="w-full h-full object-cover" />
                         </div>
                     } @else if (data.data.avatar?.fileReferenceId) {
-                        @if (dashboardArtistsService.getAttachmentThumbnailUri(data.data.avatar.fileReferenceId) | async; as thumbnailUri) {
+                        @if (dashboardArtistsService.getAttachmentThumbnailUri(data.data.avatar?.fileReferenceId ?? '') | async; as thumbnailUri) {
                             <div class="w-16 h-16 rounded-full overflow-hidden">
-                                <img [ngSrc]="environment.cdnUrl + thumbnailUri" alt="Avatar" width="64" height="64" />
+                                <img [ngSrc]="environment.cdnUrl + thumbnailUri" [alt]="'app.dashboard.books.browse.avatar' | translate" width="64" height="64" />
                             </div>
                         } @else {
                             <div class="w-16 h-16 rounded-full bg-base-300 animate-pulse"></div>
@@ -30,6 +30,10 @@
 
         <ui-label [text]="'app.dashboard.artists.primaryName' | translate" type="float">
             <ui-input-field [type]="'text'" [formField]="artistForm.primaryNickname" [placeholder]="'app.dashboard.artists.nicknamePlaceholder' | translate"></ui-input-field>
+        </ui-label>
+
+        <ui-label [text]="'app.dashboard.artists.followersCount' | translate" type="float">
+            <ui-input-field [type]="'number'" [formField]="artistForm.followersCount"></ui-input-field>
         </ui-label>
     </form>
 

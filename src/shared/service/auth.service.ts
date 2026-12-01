@@ -1,6 +1,7 @@
 import {computed, effect, inject, Injectable, signal} from '@angular/core';
 import Keycloak from 'keycloak-js';
 import {KEYCLOAK_EVENT_SIGNAL, KeycloakEventType, ReadyArgs, typeEventArgs} from 'keycloak-angular';
+import {clearAuthCallbackRetries} from './auth-callback';
 
 @Injectable({
     providedIn: 'root'
@@ -26,6 +27,7 @@ export class AuthService {
 
     private authenticated = signal<boolean>(false);
 
+
     constructor() {
         // If we are running Cypress tests
         if ((window as any).Cypress) {
@@ -44,7 +46,9 @@ export class AuthService {
             this.keycloakStatus.set(keycloakEvent.type);
 
             if (keycloakEvent.type === KeycloakEventType.Ready) {
-                this.authenticated.set(typeEventArgs<ReadyArgs>(keycloakEvent.args));
+                const authenticated = typeEventArgs<ReadyArgs>(keycloakEvent.args);
+                this.authenticated.set(authenticated);
+                if (authenticated) clearAuthCallbackRetries();
             }
 
             if (keycloakEvent.type === KeycloakEventType.AuthLogout) {
@@ -53,8 +57,10 @@ export class AuthService {
         });
     }
 
-    login() {
-        return this.keycloak.login();
+    login(redirectUri?: string) {
+        return this.keycloak.login({
+            redirectUri: redirectUri || (window.location.origin + '/')
+        });
     }
 
     getUserId(): string | undefined {

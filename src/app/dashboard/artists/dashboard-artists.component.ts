@@ -13,6 +13,7 @@ import {DashboardArtistEditComponent} from './dashboard-artist-edit/dashboard-ar
 import {environment} from '../../../environments/environment';
 import {NgOptimizedImage, AsyncPipe} from '@angular/common';
 
+import {primaryNickname} from './artist.util';
 @Component({
     selector: 'app-dashboard-artists',
     imports: [
@@ -126,13 +127,7 @@ export class DashboardArtistsComponent implements OnInit {
     }
 
     getPrimaryNickname(artist: ArtistDTO): string {
-        if (!artist.nicknames || artist.nicknames.length === 0) {
-            return 'Unknown';
-        }
-
-        // Sort by priority or just take the first one
-        const sorted = [...artist.nicknames].sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
-        return sorted[0].nickname;
+        return primaryNickname(artist) ?? 'Unknown';
     }
 
     protected readonly environment = environment;

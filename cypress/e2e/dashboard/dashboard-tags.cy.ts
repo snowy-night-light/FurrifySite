@@ -61,7 +61,8 @@ describe('Dashboard tags', () => {
         cy.intercept(
             {
                 method: 'GET',
-                url: '**/storage/v1/tags?spec=KCgobGlicmFyeS5pZCA9IDdmMDAwMTAxLWEwMmItMTZjNi04MWEwLTJiNTA0ZGUyMDAwMSkgfHwgKGxpYnJhcnkgPSBudWxsKSkgJiYgKG5hbWUgbGlrZV4gJXR3aWxpZ2h0JSkp**',
+                url: '**/storage/v1/tags**',
+                headers: { 'Furrify-Spec': 'KCgobGlicmFyeS5pZCA9IDdmMDAwMTAxLWEwMmItMTZjNi04MWEwLTJiNTA0ZGUyMDAwMSkgfHwgKGxpYnJhcnkgPSBudWxsKSkgJiYgKG5hbWUgbGlrZV4gJXR3aWxpZ2h0JSkp' },
             },
             { fixture: 'dashboard/get-user-tags-by-spec.json' }
         ).as('getUserTags');

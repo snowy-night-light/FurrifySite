@@ -1,0 +1,225 @@
+<div class="lg:p-6 max-w-6xl mx-auto min-w-0">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+            <button type="button" (click)="goBack()" class="btn btn-ghost btn-circle">
+                <i class="bi bi-arrow-left text-2xl"></i>
+            </button>
+            <div>
+                <h1 class="text-2xl font-bold">{{ 'app.workers.tasks.details.title' | translate }}</h1>
+                <p class="text-base-content/60 text-sm mt-1">{{ 'app.workers.tasks.details.description' | translate }}</p>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <ui-refresh-button id="refreshTaskBtn" [isRefreshing]="isLoading()" (refresh)="refresh()"></ui-refresh-button>
+            @if (task(); as currentTask) {
+                @if (currentTask.status === WorkStatus.NOT_STARTED || currentTask.status === WorkStatus.IN_PROGRESS) {
+                    <button type="button" class="btn btn-outline btn-error btn-sm" [disabled]="isCancelling()" (click)="cancel(currentTask)">
+                        @if (isCancelling()) {
+                            <span class="loading loading-spinner loading-sm"></span>
+                        } @else {
+                            <i class="bi bi-x-lg"></i> {{ 'app.workers.tasks.details.cancelTask' | translate }}
+                        }
+                    </button>
+                }
+            }
+        </div>
+    </div>
+
+    @if (isLoading()) {
+        <div class="flex justify-center p-12">
+            <span class="loading loading-spinner loading-md text-primary"></span>
+        </div>
+    } @else if (error()) {
+        <div class="alert alert-error">
+            <i class="bi bi-exclamation-triangle"></i>
+            <span>{{ error() }}</span>
+        </div>
+    } @else if (task(); as currentTask) {
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-1 space-y-6">
+                <div class="bg-base-100 rounded-box border border-base-content/10 shadow-sm p-5 space-y-6">
+                    <div>
+                        <h2 class="font-semibold text-xl mb-4">{{ 'app.workers.tasks.details.statusAndInfo' | translate }}</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.status' | translate }}</div>
+                                <span [class]="['badge', statusClass(currentTask.status), 'badge-sm', 'md:badge-md', 'whitespace-nowrap'].join(' ')">
+                                    {{ currentTask.status?.replaceAll('_', ' ') | titlecase }}
+                                </span>
+                            </div>
+                            <div>
+                                <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.taskId' | translate }}</div>
+                                <div class="font-mono text-sm break-all">{{ currentTask.id }}</div>
+                            </div>
+                            @if (currentTask.launchId) {
+                                <div>
+                                    <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.launchId' | translate }}</div>
+                                    <div class="font-mono text-sm break-all">{{ currentTask.launchId }}</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <hr class="border-base-content/10" />
+
+                    <div>
+                        <h2 class="font-semibold text-lg mb-4">{{ 'app.workers.tasks.details.timestamps' | translate }}</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.createdAt' | translate }}</div>
+                                <div class="text-base">{{ currentTask.createdAt ? (currentTask.createdAt | date:'medium') : '-' }}</div>
+                            </div>
+                            @if (currentTask.modifiedAt) {
+                                <div>
+                                    <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.modifiedAt' | translate }}</div>
+                                    <div class="text-base">{{ currentTask.modifiedAt | date:'medium' }}</div>
+                                </div>
+                            }
+                            <div>
+                                <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.scheduled' | translate }}</div>
+                                <div class="text-base flex flex-wrap items-center gap-2">
+                                    <span>{{ currentTask.startAt ? (currentTask.startAt | date:'medium') : '-' }}</span>
+                                    @if (currentTask.status === WorkStatus.NOT_STARTED && currentTask.startAt && getRemainingTime(currentTask.startAt) !== '00:00:00') {
+                                        <span class="badge badge-primary badge-sm font-mono whitespace-nowrap">Starts in {{ getRemainingTime(currentTask.startAt) }}</span>
+                                    }
+                                </div>
+                            </div>
+                            <div>
+                                <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.startedAt' | translate }}</div>
+                                <div class="text-base flex flex-wrap items-center gap-2">
+                                    <span>{{ currentTask.startedAt ? (currentTask.startedAt | date:'medium') : '-' }}</span>
+                                    @if (currentTask.status === WorkStatus.IN_PROGRESS && currentTask.startedAt) {
+                                        <span class="badge badge-warning badge-sm font-mono whitespace-nowrap">{{ getElapsedTime(currentTask.startedAt) }} {{ 'app.workers.tasks.details.elapsed' | translate }}</span>
+                                    }
+                                </div>
+                            </div>
+                            <div>
+                                <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.finishedAt' | translate }}</div>
+                                <div class="text-base flex flex-wrap items-center gap-2">
+                                    <span>{{ currentTask.finishedAt ? (currentTask.finishedAt | date:'medium') : '-' }}</span>
+                                    @if ((currentTask.status === WorkStatus.COMPLETED || currentTask.status === WorkStatus.FAILED) && currentTask.startedAt && currentTask.finishedAt) {
+                                        <span class="badge badge-ghost badge-sm font-mono whitespace-nowrap">{{ getTotalDuration(currentTask.startedAt, currentTask.finishedAt) }} {{ 'app.workers.tasks.details.duration' | translate }}</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (isPluginImportTask(currentTask)) {
+                        <hr class="border-base-content/10" />
+                        <div>
+                            <h2 class="font-semibold text-lg mb-4">{{ 'app.workers.tasks.details.pluginDetails' | translate }}</h2>
+                            <div class="space-y-4">
+                                @if (currentTask.provider) {
+                                    <div>
+                                        <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.provider' | translate }}</div>
+                                        <div class="text-base font-medium">{{ currentTask.provider }}</div>
+                                    </div>
+                                }
+                                @if (currentTask.fileName) {
+                                    <div>
+                                        <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.originalFilename' | translate }}</div>
+                                        <div class="text-base font-medium break-all flex items-center gap-1.5">
+                                            <i class="bi bi-file-earmark text-base-content/70"></i>
+                                            <span>{{ currentTask.fileName }}</span>
+                                        </div>
+                                    </div>
+                                }
+                                @if (currentTask.fileReferenceId) {
+                                    <div>
+                                        <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.fileReferenceId' | translate }}</div>
+                                        <div class="font-mono text-sm break-all">{{ currentTask.fileReferenceId }}</div>
+                                    </div>
+                                }
+                                @if (currentTask.destinationLibraryReferenceId) {
+                                    <div>
+                                        <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.destinationLibraryId' | translate }}</div>
+                                        <div class="font-mono text-sm break-all">{{ currentTask.destinationLibraryReferenceId }}</div>
+                                    </div>
+                                }
+                                <div>
+                                    <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.downloadExternalMedia' | translate }}</div>
+                                    <div class="text-base">{{ currentTask.downloadExternalMedia ? ('common.yes' | translate) : ('common.no' | translate) }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    @if (isBookFileTask(currentTask)) {
+                        <hr class="border-base-content/10" />
+                        <div>
+                            <h2 class="font-semibold text-lg mb-4">{{ 'app.workers.tasks.details.generationDetails' | translate }}</h2>
+                            <div class="space-y-4">
+                                @if (currentTask.sourceBookReferenceId) {
+                                    <div>
+                                        <div class="text-sm text-base-content/60 mb-1">{{ 'app.workers.tasks.details.sourceBookId' | translate }}</div>
+                                        <div class="font-mono text-sm break-all flex items-center gap-2">
+                                            <a (click)="navigateToBook(currentTask.sourceBookReferenceId)" class="link link-primary cursor-pointer hover:opacity-80 transition-opacity flex items-center gap-1">
+                                                {{ currentTask.sourceBookReferenceId }}
+                                                <i class="bi bi-box-arrow-up-right text-xs"></i>
+                                            </a>
+                                            @if (isNavigatingToBook()) {
+                                                <span class="loading loading-spinner loading-xs text-primary"></span>
+                                            }
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+                @if (currentTask.errors?.length) {
+                    <div class="bg-base-100 rounded-box border border-error/30 shadow-sm overflow-hidden">
+                        <div class="bg-error/10 px-4 py-3 border-b border-error/20 flex items-center gap-2">
+                            <i class="bi bi-exclamation-octagon text-error text-lg"></i>
+                            <h3 class="font-semibold text-error text-lg">{{ 'app.workers.tasks.details.errors' | translate }} ({{ currentTask.errors!.length }})</h3>
+                        </div>
+                        <div class="p-0 bg-base-100 font-mono text-sm max-h-60 overflow-y-auto">
+                            @for (err of currentTask.errors; track $index) {
+                                <div class="px-4 py-2 border-b border-base-content/5 text-error last:border-0 whitespace-pre-wrap break-all">{{ err }}</div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                @if (currentTask.warnings?.length) {
+                    <div class="bg-base-100 rounded-box border border-warning/30 shadow-sm overflow-hidden">
+                        <div class="bg-warning/10 px-4 py-3 border-b border-warning/20 flex items-center gap-2">
+                            <i class="bi bi-exclamation-triangle text-warning text-lg"></i>
+                            <h3 class="font-semibold text-warning text-lg">{{ 'app.workers.tasks.details.warnings' | translate }} ({{ currentTask.warnings!.length }})</h3>
+                        </div>
+                        <div class="p-0 bg-base-100 font-mono text-sm max-h-60 overflow-y-auto">
+                            @for (warn of currentTask.warnings; track $index) {
+                                <div class="px-4 py-2 border-b border-base-content/5 text-warning last:border-0 whitespace-pre-wrap break-all">{{ warn }}</div>
+                            }
+                        </div>
+                    </div>
+                }
+
+                <div class="bg-base-100 rounded-box border border-base-content/10 shadow-sm overflow-hidden flex flex-col">
+                    <div class="bg-base-200/50 px-4 py-3 border-b border-base-content/10 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="bi bi-terminal text-lg"></i>
+                            <h3 class="font-semibold text-lg">{{ 'app.workers.tasks.details.logs' | translate }}</h3>
+                        </div>
+                    </div>
+                    <div class="bg-[#1e1e1e] text-[#d4d4d4] font-mono text-sm p-4 overflow-y-auto min-h-75 max-h-150 rounded-b-box">
+                        @if (!currentTask.log) {
+                            <div class="text-base-content/40 italic">{{ 'app.workers.tasks.details.noLogsOutput' | translate }}...</div>
+                        } @else {
+                            <div class="py-0.5 whitespace-pre-wrap hover:bg-white/5 px-1 -mx-1 rounded">{{ currentTask.log }}</div>
+                        }
+                        @if (currentTask.status === WorkStatus.IN_PROGRESS) {
+                            <div class="flex gap-1 mt-2 text-warning items-center">
+                                <span class="loading loading-dots loading-sm"></span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

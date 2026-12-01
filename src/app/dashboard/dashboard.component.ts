@@ -2,9 +2,7 @@ import {Component, computed, inject, OnInit} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {RouterModule} from '@angular/router';
 import {SidebarComponent, SidebarItem} from '../../ui/sidebar/sidebar.component';
-import {CrudDataSet} from '../../store/common/crud/crud-data-set';
-import {CrudDataSource} from '../../store/common/crud/crud-data-source';
-import {LibraryV1RestControllerService} from '../../openapi/generated/storage';
+import {DashboardLibrariesService} from './libraries/dashboard-libraries.service';
 
 @Component({
     selector: 'app-dashboard',
@@ -13,9 +11,9 @@ import {LibraryV1RestControllerService} from '../../openapi/generated/storage';
     styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent implements OnInit {
-    private readonly libraryService = inject(LibraryV1RestControllerService);
+    private readonly librariesService = inject(DashboardLibrariesService);
 
-    librariesDataSet = new CrudDataSet(new CrudDataSource(this.libraryService));
+    librariesDataSet = this.librariesService.librariesDataSet;
     areLibrariesFetching = computed(() => this.librariesDataSet.getIsFetchingSignal()());
     librariesData = computed(() => this.librariesDataSet.getPageSignal()());
 
@@ -34,6 +32,15 @@ export class DashboardComponent implements OnInit {
             items.push({ isLoading: true });
         } else {
             this.librariesData()?.content?.forEach(library => {
+                if (this.librariesService.isRemoving(library.id)) {
+                    items.push({
+                        labelKey: (library.title ?? 'app.dashboard.sidebar.library'),
+                        iconClass: 'bi bi-hourglass-split',
+                        isDisabled: true,
+                        children: [{labelKey: this.librariesService.removalState(library)?.phase === 'running' ? 'app.dashboard.libraries.removing' : 'app.dashboard.libraries.removalScheduled', isDisabled: true}]
+                    });
+                    return;
+                }
                 items.push({
                     labelKey: library.title ?? 'app.dashboard.sidebar.library', iconClass: 'bi bi-folder2',
                     children: [
@@ -41,7 +48,7 @@ export class DashboardComponent implements OnInit {
                         {labelKey: 'app.dashboard.sidebar.posts', iconClass: 'bi bi-file-earmark-text'},
                         {labelKey: 'app.dashboard.sidebar.tags', iconClass: 'bi bi-tags', route: ['/dashboard', library.id, 'tags']},
                         {labelKey: 'app.dashboard.sidebar.artists', iconClass: 'bi bi-palette', route: ['/dashboard', library.id, 'artists']},
-                        {labelKey: 'app.dashboard.sidebar.books', iconClass: 'bi bi-book'},
+                        {labelKey: 'app.dashboard.sidebar.books', iconClass: 'bi bi-book', route: ['/dashboard', library.id, 'books']},
                         {labelKey: 'app.dashboard.sidebar.brokers', iconClass: 'bi bi-robot', isDisabled: true}
                     ]
                 });
@@ -50,21 +57,17 @@ export class DashboardComponent implements OnInit {
 
         items.push(
             {isDivider: true},
-            {labelKey: 'app.dashboard.sidebar.manageLibraries', iconClass: 'bi bi-gear', textClass: 'text-primary'}
+            {labelKey: 'app.dashboard.sidebar.manageLibraries', iconClass: 'bi bi-gear', textClass: 'text-primary', route: ['/dashboard/libraries']}
         );
 
         return items;
     });
 
     ngOnInit(): void {
-        this.librariesDataSet.setPageable({
-            size: 100,
-            sort: ['title', 'asc']
-        });
         this.fetchLibraries();
     }
 
     fetchLibraries() {
-        this.librariesDataSet.fetch().subscribe();
+        this.librariesService.refresh();
     }
 }

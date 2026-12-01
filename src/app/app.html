@@ -1,4 +1,8 @@
-<ui-navbar [languages]="languages" [navItems]="navItems" [userOptions]="userOptions"></ui-navbar>
+<ng-template #workerTasksDropdown>
+  <app-worker-tasks-dropdown></app-worker-tasks-dropdown>
+</ng-template>
+
+<ui-navbar [languages]="languages" [navItems]="navItems" [userOptions]="userOptions" [rightActions]="rightActions()"></ui-navbar>
 <div class="router-container">
   <router-outlet></router-outlet>
 </div>

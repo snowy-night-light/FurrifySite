@@ -28,6 +28,10 @@ export const routes: Routes = [
                 loadComponent: () => import('./dashboard/overview/dashboard-overview.component').then(m => m.DashboardOverviewComponent)
             },
             {
+                path: 'libraries',
+                loadComponent: () => import('./dashboard/libraries/dashboard-libraries.component').then(m => m.DashboardLibrariesComponent)
+            },
+            {
                 path: ':libraryId/tags',
                 loadComponent: () => import('./dashboard/tags/dashboard-tags.component').then(m => m.DashboardTagsComponent),
                 children: [
@@ -53,6 +57,38 @@ export const routes: Routes = [
             {
                 path: ':libraryId/artists',
                 loadComponent: () => import('./dashboard/artists/dashboard-artists.component').then(m => m.DashboardArtistsComponent)
+            },
+            {
+                path: ':libraryId/books',
+                loadComponent: () => import('./dashboard/books/dashboard-books.component').then(m => m.DashboardBooksComponent),
+                children: [
+                    {
+                        path: '',
+                        loadComponent: () => import('./dashboard/books/browse/dashboard-books-browse.component').then(m => m.DashboardBooksBrowseComponent)
+                    },
+                    {
+                        path: ':bookId',
+                        loadComponent: () => import('./dashboard/books/details/dashboard-book-details.component').then(m => m.DashboardBookDetailsComponent)
+                    },
+                    {
+                        path: ':bookId/chapters/:chapterId',
+                        loadComponent: () => import('./dashboard/books/chapter/dashboard-book-chapter.component').then(m => m.DashboardBookChapterComponent)
+                    }
+                ]
+            },
+            {
+                path: 'workers/tasks',
+                loadComponent: () => import('./dashboard/workers/tasks/list/dashboard-worker-tasks.component').then(m => m.DashboardWorkerTasksComponent)
+            },
+            {
+                path: 'workers/tasks/plugin/imports/:id',
+                loadComponent: () => import('./dashboard/workers/tasks/details/dashboard-worker-task-details.component').then(m => m.DashboardWorkerTaskDetailsComponent),
+                data: { source: 'plugin-import' }
+            },
+            {
+                path: 'workers/tasks/book/files/:id',
+                loadComponent: () => import('./dashboard/workers/tasks/details/dashboard-worker-task-details.component').then(m => m.DashboardWorkerTaskDetailsComponent),
+                data: { source: 'book-file-generation' }
             }
         ]
     },

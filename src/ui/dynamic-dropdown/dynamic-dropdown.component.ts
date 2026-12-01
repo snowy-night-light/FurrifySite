@@ -1,10 +1,8 @@
 import {Component, computed, contentChild, ElementRef, input, OnInit, effect, untracked, signal, output} from '@angular/core';
-import {BaseDataSet} from '../../store/common/base-data-set';
 import {CrudDataSet} from '../../store/common/crud/crud-data-set';
 import {BaseEntity} from '../../openapi/base/base-entity.interface';
 import {CreateRequest} from '../../openapi/base/create-request.interface';
 import {PatchRequest} from '../../openapi/base/patch-request.interface';
-import {Field, FormField} from '@angular/forms/signals';
 import {InputFieldComponent} from '../input-field/input-field.component';
 import {TranslatePipe} from '@ngx-translate/core';
 import {EntitySpecification, SpecConnector, SpecOperator} from '../../store/common/specification';
@@ -45,6 +43,7 @@ export class DynamicDropdownComponent<DTO extends BaseEntity, CREATE_REQ extends
     dataset = input.required<CrudDataSet<DTO, CREATE_REQ, PATCH_REQ>>();
     searchGroup = input.required<DynamicDropdownSearchGroup[]>();
     mapDisplayItem = input.required<(dto: DTO) => DynamicDropdownItem<ITEM_VALUE>>();
+    baseSpecification = input<EntitySpecification | undefined>(undefined);
     isFetching = computed(() => this.dataset().getIsFetchingSignal()())
 
     page = computed(() => this.dataset().getPageSignal()());
@@ -98,7 +97,7 @@ export class DynamicDropdownComponent<DTO extends BaseEntity, CREATE_REQ extends
             const inputField = this.inputRef();
             if (inputField) {
                 const inputValue = inputField.value();
-                
+
                 untracked(() => {
                     if (this.lastSearchValue !== inputValue) {
                         if (this.isOpen()) {
@@ -144,26 +143,7 @@ export class DynamicDropdownComponent<DTO extends BaseEntity, CREATE_REQ extends
         this.items.set([]);
         this.currentPage.set(0);
 
-        if (!value || value.trim() === '') {
-            this.dataset().setSpecification(undefined);
-        } else {
-            const specs: EntitySpecification[] = this.searchGroup().map(specGroup => {
-                let operator = SpecOperator.EQUALS;
-                if (specGroup.valueType === 'string') {
-                    operator = SpecOperator.LIKE;
-                }
-
-                return {
-                    field: specGroup.field,
-                    operator: operator,
-                    value: value
-                };
-            });
-            this.dataset().setSpecification({
-                connector: SpecConnector.OR,
-                conditions: specs
-            });
-        }
+        this.applySearchSpecification(value);
 
         this.dataset().setPageable({
             ...this.dataset().getPageableSignal()(),
@@ -172,7 +152,30 @@ export class DynamicDropdownComponent<DTO extends BaseEntity, CREATE_REQ extends
         this.dataset().fetch().subscribe();
     }
 
+    private applySearchSpecification(value: string | null | undefined) {
+        const base = this.baseSpecification();
+        let search: EntitySpecification | undefined = undefined;
+
+        if (value && value.trim() !== '') {
+            const term = value.trim();
+            const specs: EntitySpecification[] = this.searchGroup().map(specGroup => specGroup.valueType === 'string'
+                ? {field: specGroup.field, operator: SpecOperator.LIKE_IGNORE_CASE, value: `%${term}%`}
+                : {field: specGroup.field, operator: SpecOperator.EQUALS, value: term});
+            search = {
+                connector: SpecConnector.OR,
+                conditions: specs
+            };
+        }
+
+        if (base && search) {
+            this.dataset().setSpecification({connector: SpecConnector.AND, conditions: [base, search]});
+        } else {
+            this.dataset().setSpecification(search ?? base);
+        }
+    }
+
     resetAndFetch() {
+        this.applySearchSpecification(this.inputRef().value());
         this.items.set([]);
         this.currentPage.set(0);
         this.dataset().setPageable({ page: 0, size: this.pageSize });

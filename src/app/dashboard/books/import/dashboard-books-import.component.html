@@ -1,0 +1,119 @@
+<p class="py-4 text-base-content/70">Select your files to begin the book import process.</p>
+
+<form class="flex flex-col gap-4">
+    <fieldset [disabled]="isUploading()" class="flex flex-col gap-4 border-0 p-0 m-0">
+
+    <div class="form-control w-full">
+        <ui-label [text]="'app.dashboard.books.import.importPlugin' | translate">
+            <div class="flex items-center gap-2">
+                <ui-select [formField]="importForm.provider" [options]="pluginOptions()" [bordered]="true"></ui-select>
+                <ui-refresh-button [isRefreshing]="arePluginsFetching()" [disabled]="isUploading()" (refresh)="refreshPlugins()"></ui-refresh-button>
+            </div>
+        </ui-label>
+    </div>
+
+    <div class="form-control w-full">
+        <ui-label [text]="'app.dashboard.books.import.selectFiles' | translate">
+            <ui-input-field type="file" [formField]="importForm.files" [accept]="selectedStrategyAllowedExtensions()" [multiple]="true" [bordered]="true" (change)="onFilesChanged($event)"></ui-input-field>
+        </ui-label>
+
+        @if (uploadProgress(); as progress) {
+            <div class="mt-3 rounded-2xl border border-primary/20 bg-primary/5 p-4 flex flex-col gap-3 shadow-xs transition-all">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                            @if (progress.status === 'scheduling') {
+                                <span class="loading loading-spinner loading-xs text-primary"></span>
+                            } @else if (progress.status === 'completed') {
+                                <i class="bi bi-check2 text-lg text-success"></i>
+                            } @else if (progress.status === 'error') {
+                                <i class="bi bi-exclamation-triangle text-lg text-error"></i>
+                            } @else {
+                                <i class="bi bi-cloud-arrow-up text-lg text-primary animate-pulse"></i>
+                            }
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-base-content truncate">
+                                @if (progress.status === 'scheduling') {
+                                    Scheduling import task...
+                                } @else if (progress.status === 'completed') {
+                                    Upload complete!
+                                } @else if (progress.status === 'error') {
+                                    Upload failed
+                                } @else {
+                                    Uploading {{ progress.totalFiles > 1 ? ('file ' + progress.currentFileIndex + ' of ' + progress.totalFiles) : 'file' }}...
+                                }
+                            </p>
+                            @if (progress.currentFileName) {
+                                <p class="text-xs text-base-content/60 font-mono truncate" [title]="progress.currentFileName">
+                                    {{ progress.currentFileName }}
+                                </p>
+                            }
+                        </div>
+                    </div>
+
+                    <span class="badge badge-primary font-mono text-xs font-semibold px-2 py-0.5 shrink-0">
+                        {{ progress.percentage }}%
+                    </span>
+                </div>
+
+                <div class="w-full">
+                    <progress
+                        class="progress progress-primary w-full h-2.5 rounded-full transition-all duration-300"
+                        [value]="progress.percentage"
+                        max="100">
+                    </progress>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-base-content/60 font-mono">
+                    <span>{{ formatFileSize(progress.loadedBytes) }} / {{ formatFileSize(progress.totalBytes) }}</span>
+                    @if (progress.totalFiles > 1) {
+                        <span>{{ progress.currentFileIndex }} / {{ progress.totalFiles }} files</span>
+                    }
+                </div>
+            </div>
+        } @else if (selectedFiles().length > 0) {
+            <div class="mt-2 rounded-xl border border-base-content/10 bg-base-200/40 p-3 flex flex-col gap-2">
+                <div class="flex items-center justify-between text-xs text-base-content/70 font-medium">
+                    <span class="flex items-center gap-1.5">
+                        <i class="bi bi-files text-primary"></i>
+                        {{ selectedFiles().length }} {{ selectedFiles().length === 1 ? 'file' : 'files' }} selected
+                    </span>
+                    <span>Total: {{ formatFileSize(totalSelectedFilesSize()) }}</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto">
+                    @for (file of selectedFiles(); track file.name) {
+                        <span class="badge badge-neutral badge-sm gap-1 py-2 px-2.5 truncate max-w-full">
+                            <i class="bi bi-file-earmark text-xs opacity-70"></i>
+                            <span class="truncate max-w-[200px]">{{ file.name }}</span>
+                            <span class="opacity-50 text-[10px]">({{ formatFileSize(file.size) }})</span>
+                        </span>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="form-control w-full">
+        <ui-label [text]="'app.dashboard.books.import.startAt' | translate">
+            <ui-input-field type="datetime-local" [formField]="importForm.startAt" [bordered]="true"></ui-input-field>
+        </ui-label>
+    </div>
+
+    <div class="form-control w-full">
+        <ui-label [text]="'app.dashboard.books.import.options' | translate">
+            <ui-checkbox
+                [label]="'app.dashboard.books.import.downloadExternalMedia' | translate"
+                [formField]="importForm.downloadExternalMedia"
+                [color]="'primary'">
+            </ui-checkbox>
+            <ui-checkbox
+                [label]="'app.dashboard.books.import.retryAllMissingMedia' | translate"
+                [formField]="importForm.retryAllMissingMedia"
+                [color]="'primary'">
+            </ui-checkbox>
+        </ui-label>
+    </div>
+
+    </fieldset>
+</form>

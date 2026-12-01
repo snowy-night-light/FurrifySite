@@ -2,7 +2,6 @@ import {Component, input, model, signal} from '@angular/core';
 import {InputFieldComponent} from '../input-field/input-field.component';
 import {LabelComponent} from '../label/label.component';
 import {form, FormField, validate} from '@angular/forms/signals';
-import {TranslatePipe} from '@ngx-translate/core';
 import {FormsModule} from '@angular/forms';
 
 @Component({

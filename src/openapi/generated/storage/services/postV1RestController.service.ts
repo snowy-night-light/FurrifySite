@@ -26,16 +26,13 @@ export class PostV1RestControllerService implements PagedRestService<PostDTO, Cr
         return context.set(this.clientContextToken, 'Storage');
     }
 
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<PagedModelPostDTO>;
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<PagedModelPostDTO>>;
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<PagedModelPostDTO>>;
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    getAllPaged(pageable: Pageable, observe?: 'body', options?: RequestOptions<'json'>): Observable<PagedModelPostDTO>;
+    getAllPaged(pageable: Pageable, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<PagedModelPostDTO>>;
+    getAllPaged(pageable: Pageable, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<PagedModelPostDTO>>;
+    getAllPaged(pageable: Pageable, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/v1/posts`;
 
         let params = new HttpParams();
-        if (spec != null) {
-            params = HttpParamsBuilder.addToHttpParams(params, spec, 'spec');
-        }
         if (pageable != null) {
             params = HttpParamsBuilder.addToHttpParams(params, pageable, 'pageable');
         }
@@ -84,6 +81,94 @@ export class PostV1RestControllerService implements PagedRestService<PostDTO, Cr
 
         return this.httpClient.request('post', url, {
             body: createPostRequest,
+            observe,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
+    saveBulk(requestBody: Array<CreatePostRequest>, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<PostDTO>>;
+    saveBulk(requestBody: Array<CreatePostRequest>, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<PostDTO>>>;
+    saveBulk(requestBody: Array<CreatePostRequest>, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<PostDTO>>>;
+    saveBulk(requestBody: Array<CreatePostRequest>, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/v1/posts/bulk`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Advertise the response content type declared in the spec
+        if (!headers.has('Accept')) {
+            headers = headers.set('Accept', 'application/json');
+        }
+        // Set Content-Type for JSON requests if not already set
+        if (!headers.has('Content-Type')) {
+            headers = headers.set('Content-Type', 'application/json');
+        }
+
+        return this.httpClient.request('post', url, {
+            body: requestBody,
+            observe,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
+    patchBulk(requestBody: Record<string, any>, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<PostDTO>>;
+    patchBulk(requestBody: Record<string, any>, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<PostDTO>>>;
+    patchBulk(requestBody: Record<string, any>, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<PostDTO>>>;
+    patchBulk(requestBody: Record<string, any>, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/v1/posts/bulk`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Advertise the response content type declared in the spec
+        if (!headers.has('Accept')) {
+            headers = headers.set('Accept', 'application/json');
+        }
+        // Set Content-Type for JSON requests if not already set
+        if (!headers.has('Content-Type')) {
+            headers = headers.set('Content-Type', 'application/json');
+        }
+
+        return this.httpClient.request('patch', url, {
+            body: requestBody,
+            observe,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
+    deleteBulk(requestBody: Array<string>, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    deleteBulk(requestBody: Array<string>, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    deleteBulk(requestBody: Array<string>, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    deleteBulk(requestBody: Array<string>, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/v1/posts/bulk`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Set Content-Type for JSON requests if not already set
+        if (!headers.has('Content-Type')) {
+            headers = headers.set('Content-Type', 'application/json');
+        }
+
+        return this.httpClient.request('delete', url, {
             observe,
             headers,
             reportProgress: options?.reportProgress,

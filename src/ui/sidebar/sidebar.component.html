@@ -1,10 +1,10 @@
-<div class="w-full flex items-center bg-base-100 p-4 lg:hidden shadow-sm relative z-30">
+<div class="w-full h-[72px] flex items-center bg-base-100 p-3 lg:hidden shadow-sm fixed inset-x-0 top-16 z-30">
     <button class="btn btn-square btn-ghost" (click)="toggleMobileMenu()" aria-label="Toggle Menu">
         <i class="bi text-3xl" [class.bi-list]="!isMobileMenuOpen()" [class.bi-x]="isMobileMenuOpen()"></i>
     </button>
 </div>
 
-<aside class="w-full lg:w-64 bg-base-100 lg:border-r border-base-300 shrink-0 h-[calc(100vh-65px-72px)] lg:h-full overflow-y-auto shadow-xl lg:shadow-sm z-20 absolute lg:static left-0 right-0 top-[72px] lg:top-0 transition-all duration-300 ease-out lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto"
+<aside class="w-full lg:w-64 bg-base-100 lg:border-r border-base-300 shrink-0 h-[calc(100dvh-64px-72px)] lg:h-full overflow-y-auto shadow-xl lg:shadow-sm z-20 fixed lg:static left-0 right-0 top-[136px] lg:top-0 transition-all duration-300 ease-out lg:translate-y-0 lg:opacity-100 lg:pointer-events-auto"
        [class.opacity-0]="!isMobileMenuOpen()"
        [class.pointer-events-none]="!isMobileMenuOpen()"
        [class.-translate-y-full]="!isMobileMenuOpen()"

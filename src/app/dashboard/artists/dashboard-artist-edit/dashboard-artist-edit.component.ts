@@ -11,9 +11,12 @@ import {ItemListFormComponent} from '../../../../ui/item-list-form/item-list-for
 import {environment} from '../../../../environments/environment';
 import {AsyncPipe} from '@angular/common';
 import {DashboardArtistsService} from '../dashboard-artists.service';
+import {sortNicknamesByPriority} from '../artist.util';
+import {numberToInput, parseWholeNumber, WHOLE_NUMBER_PATTERN} from '../../books/editors/editor-form.util';
 
 export interface EditArtistFormModel {
     primaryNickname: string;
+    followersCount: string;
 }
 
 @Component({
@@ -37,12 +40,13 @@ export class DashboardArtistEditComponent implements ModalComponent<ArtistDTO>, 
     data = input<{ data: ArtistDTO }>({data: {}});
 
     artistModel = signal<EditArtistFormModel>({
-        primaryNickname: ''
+        primaryNickname: '',
+        followersCount: '0'
     });
 
     otherNicknames = signal<string[]>([]);
 
-    readonly nicknamePattern = '^[A-Za-z0-9._-]+(?: [A-Za-z0-9._-]+)*$';
+    readonly nicknamePattern = "^\\S+(?: \\S+)*$";
     readonly nicknameMaxLength = 256;
 
     additionalNicknamesValidators = [
@@ -65,6 +69,7 @@ export class DashboardArtistEditComponent implements ModalComponent<ArtistDTO>, 
         required(schemaPath.primaryNickname, {message: this.translatePipe.transform('app.dashboard.artists.editArtistModal.errors.requiredNickname')});
         maxLength(schemaPath.primaryNickname, this.nicknameMaxLength, {message: this.translatePipe.transform('app.dashboard.artists.editArtistModal.errors.tooLongNickname')});
         pattern(schemaPath.primaryNickname, new RegExp(this.nicknamePattern), {message: this.translatePipe.transform('app.dashboard.artists.editArtistModal.errors.invalidNicknameFormat')});
+        pattern(schemaPath.followersCount, WHOLE_NUMBER_PATTERN, {message: this.translatePipe.transform('app.dashboard.artists.editArtistModal.errors.invalidFollowersCount')});
     });
 
     ngOnInit() {
@@ -73,14 +78,16 @@ export class DashboardArtistEditComponent implements ModalComponent<ArtistDTO>, 
             const nicknames = inputData.data.nicknames || [];
 
             if (nicknames.length > 0) {
-                const sorted = [...nicknames].sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0));
+                const sorted = sortNicknamesByPriority(nicknames);
                 this.artistModel.set({
-                    primaryNickname: sorted[0].nickname
+                    primaryNickname: sorted[0].nickname,
+                    followersCount: numberToInput(inputData.data.followersCount ?? 0)
                 });
                 this.otherNicknames.set(sorted.slice(1).map(n => n.nickname));
             } else {
                 this.artistModel.set({
-                    primaryNickname: ''
+                    primaryNickname: '',
+                    followersCount: numberToInput(inputData.data.followersCount ?? 0)
                 });
                 this.otherNicknames.set([]);
             }
@@ -120,6 +127,7 @@ export class DashboardArtistEditComponent implements ModalComponent<ArtistDTO>, 
         return {
             ...this.data().data,
             nicknames: [primary, ...others],
+            followersCount: parseWholeNumber(this.artistModel().followersCount) ?? 0,
             _avatarFile: this.avatarFile()
         } as ArtistDTO & { _avatarFile?: File | null };
     }

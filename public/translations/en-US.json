@@ -5,15 +5,291 @@
         },
         "modal": {
             "close": "Close",
-            "save": "Save"
+            "save": "Save",
+            "saveFailed": "Something went wrong. Please try again."
         }
     },
+    "common": {
+        "yes": "Yes",
+        "no": "No"
+    },
     "app": {
+        "workers": {
+            "tasks": {
+                "list": {
+                    "workerTasks": "Worker Tasks",
+                    "viewAndManage": "View and manage background worker tasks.",
+                    "type": "Type",
+                    "status": "Status",
+                    "issues": "Issues",
+                    "date": "Date",
+                    "noWorkerTasks": "No worker tasks found for the selected criteria.",
+                    "cancelTasks": "Cancel Tasks",
+                    "filters": {
+                        "time": {
+                            "last24Hours": "Last 24 hours",
+                            "last48Hours": "Last 48 hours",
+                            "lastWeek": "Last week",
+                            "lastMonth": "Last month",
+                            "allTime": "All time"
+                        },
+                        "source": {
+                            "all": "All Sources",
+                            "pluginImports": "Plugin Imports",
+                            "bookFileGeneration": "Book File Generation"
+                        },
+                        "sortField": {
+                            "createdAt": "Created At",
+                            "startedAt": "Started At",
+                            "finishedAt": "Finished At"
+                        },
+                        "sortDirection": {
+                            "descending": "Descending",
+                            "ascending": "Ascending"
+                        },
+                        "status": {
+                            "all": "All Statuses",
+                            "notStarted": "Not Started",
+                            "inProgress": "In Progress",
+                            "completed": "Completed",
+                            "failed": "Failed",
+                            "cancelled": "Cancelled"
+                        }
+                    }
+                },
+                "details": {
+                    "title": "Task Details",
+                    "description": "View task logs and information.",
+                    "cancelTask": "Cancel Task",
+                    "statusAndInfo": "Status & Info",
+                    "taskId": "Task ID",
+                    "launchId": "Launch ID",
+                    "timestamps": "Timestamps",
+                    "createdAt": "Created At",
+                    "modifiedAt": "Modified At",
+                    "scheduled": "Scheduled / Start At",
+                    "startedAt": "Execution Started At",
+                    "finishedAt": "Execution Finished At",
+                    "pluginDetails": "Plugin Details",
+                    "provider": "Provider",
+                    "originalFilename": "Original Filename",
+                    "fileReferenceId": "File Reference ID",
+                    "destinationLibraryId": "Destination Library ID",
+                    "downloadExternalMedia": "Download External Media",
+                    "generationDetails": "Generation Details",
+                    "sourceBookId": "Source Book ID",
+                    "errors": "Errors",
+                    "warnings": "Warnings",
+                    "logs": "Logs",
+                    "noLogsOutput": "No logs output",
+                    "status": "Status",
+                    "elapsed": "elapsed",
+                    "duration": "duration",
+                    "loadErrors": {
+                        "taskIdMissing": "Task ID is missing.",
+                        "bookLibraryUnknown": "Could not determine the library for this book.",
+                        "bookNotFound": "Failed to locate book details. The book may have been deleted.",
+                        "taskLoadFailed": "Failed to load task details. It may be a different type of task or no longer exists."
+                    }
+                }
+            },
+            "dropdown": {
+                "title": "Worker tasks",
+                "refresh": "Refresh tasks",
+                "cancelTask": "Cancel task",
+                "runningCount": "{{count}} running",
+                "queuedCount": "{{count}} queued",
+                "empty": "Nothing running or queued, and no tasks in this time range.",
+                "sections": {
+                    "running": "Running",
+                    "queued": "Queued",
+                    "recent": "Recent"
+                },
+                "runningFor": "Running for",
+                "moreRunning": {
+                    "one": "{{count}} more book file generation running",
+                    "other": "{{count}} more book file generations running"
+                },
+                "startsAt": "starts {{time}}",
+                "waiting": "waiting",
+                "queuedBookFiles": {
+                    "one": "{{count}} book file generation",
+                    "other": "{{count}} book file generations"
+                },
+                "nextStartsAt": "next starts {{time}}",
+                "timeTabs": {
+                    "last24Hours": "24h",
+                    "last48Hours": "48h",
+                    "lastWeek": "Week",
+                    "lastMonth": "Month",
+                    "allTime": "All"
+                },
+                "bookFiles": "Book files",
+                "bookFileGeneration": "Book file generation",
+                "bookImport": "Book import",
+                "import": "Import",
+                "importWithProvider": "Import · {{provider}}",
+                "outcomes": {
+                    "generated": "generated",
+                    "failed": "failed",
+                    "cancelled": "cancelled"
+                },
+                "latestAt": "Latest {{time}}",
+                "noFinished": "No finished tasks in this time range.",
+                "viewAll": "View all tasks"
+            }
+        },
         "navbar": {
             "dashboard": "Dashboard",
-            "logout": "Logout"
+            "logout": "Logout",
+            "workerTasks": {
+                "ariaLabel": "Worker tasks",
+                "activeIndicator": "Worker task in progress or scheduled"
+            }
         },
         "dashboard": {
+            "books": {
+                "import": {
+                    "importPlugin": "Import Plugin",
+                    "selectFiles": "Select Files",
+                    "startAt": "Start Processing At",
+                    "options": "Options",
+                    "downloadExternalMedia": "Download external media (images, assets)",
+                    "retryAllMissingMedia": "Retry all missing media (re-download media that failed in earlier imports)",
+                    "scheduled": "Import task has been scheduled."
+                },
+                "details": {
+                    "backToBooks": "Back to books",
+                    "completed": "Completed",
+                    "inProgress": "In Progress",
+                    "onHold": "On Hold",
+                    "cancelled": "Cancelled",
+                    "unknown": "Unknown",
+                    "safe": "Safe",
+                    "teen": "Teen",
+                    "mature": "Mature",
+                    "explicit": "Explicit",
+                    "generatingFiles": "Generating files...",
+                    "filesQueued": "Files queued for generation",
+                    "generationFailed": "Generation Failed",
+                    "download": "Download",
+                    "unknownAuthor": "Unknown Author",
+                    "words": "words",
+                    "views": "views",
+                    "published": "Published",
+                    "lastUpdated": "Last Updated",
+                    "imported": "Imported",
+                    "lastSynced": "Last Synced",
+                    "prequel": "Prequel",
+                    "prequels": "Prequels",
+                    "books": "Books",
+                    "series": "Series",
+                    "thisBookHas": "This book has",
+                    "exploreRelatedTitlePreSequels": "prequels in the series. Click to explore all related titles.",
+                    "exploreRelatedTitleSequels": "sequels in the series. Click to explore all related titles.",
+                    "viewAll": "View all",
+                    "sequel": "Sequel",
+                    "sequels": "Sequels",
+                    "chapters": "Chapters",
+                    "versions": "Versions",
+                    "title": "Title",
+                    "read": "Read",
+                    "noChaptersAvailable": "No chapters available yet.",
+                    "chaptersLimited": "Showing the first {{shown}} of {{total}} chapters.",
+                    "loadMoreChapters": "Load {{count}} more"
+                },
+                "chapter": {
+                    "backTo": "Back to ",
+                    "version": "Version",
+                    "compare": "Compare",
+                    "compareWith": "Compare with",
+                    "words": "Words",
+                    "authorsNoteStart": "Author's Note (Start)",
+                    "authorsNoteEnd": "Author's Note (End)",
+                    "noContentAvailable": "No content available yet.",
+                    "noChapter": "This chapter hasn't been written yet or its versions haven't been published.",
+                    "mediaMissing": "Some images of this version couldn't be found when it was imported, so they may not show.",
+                    "wordsAdded": "added",
+                    "wordsRemoved": "removed",
+                    "noTextChanges": "No text changes",
+                    "diffTooLarge": "The versions differ too much to highlight word by word, so the whole changed part is marked."
+                },
+                "browse": {
+                    "importBooks": "Import books",
+                    "sortBy": "Sort by",
+                    "date": "Date",
+                    "mostViewed": "Most Viewed",
+                    "highestRated": "Highest Rated",
+                    "completed": "Completed",
+                    "inProgress": "In Progress",
+                    "onHold": "On Hold",
+                    "cancelled": "Cancelled",
+                    "chaptersShortcut": "Chs",
+                    "wordsShortcut": "Wds",
+                    "noBooksFound": "No books found.",
+                    "moreTags": "More Tags",
+                    "cover": "Cover",
+                    "searchBooks": "Browse Books..."
+                },
+                "editor": {
+                    "addBook": "New book",
+                    "editBook": "Edit book",
+                    "edit": "Edit",
+                    "cover": "Cover",
+                    "newCover": "New",
+                    "discardNewCover": "Discard new cover",
+                    "coverHint": "JPG, PNG or WebP, up to 20 MB.",
+                    "title": "Title",
+                    "artists": "Artists",
+                    "searchArtists": "Search artists...",
+                    "tags": "Tags",
+                    "searchTags": "Search tags...",
+                    "status": "Status",
+                    "rating": "Rating",
+                    "unrated": "Unrated",
+                    "publishDate": "Publish date",
+                    "shortDescription": "Short description",
+                    "description": "Description",
+                    "moreOptions": "More options",
+                    "prequels": "Prequels",
+                    "sequels": "Sequels",
+                    "searchBooks": "Search books...",
+                    "views": "Views",
+                    "likes": "Likes",
+                    "dislikes": "Dislikes",
+                    "externalId": "External ID",
+                    "addChapter": "Add chapter",
+                    "addFirstChapter": "Add the first chapter",
+                    "editChapter": "Edit chapter",
+                    "chapterTitle": "Chapter title",
+                    "chapterNumber": "Number",
+                    "chapterContentHint": "Chapter text is added as a version after the chapter is created.",
+                    "newVersion": "New version",
+                    "addFirstVersion": "Write the first version",
+                    "editVersion": "Edit v{{version}}",
+                    "editVersionTitle": "Edit version",
+                    "newVersionBasedOn": "Prefilled from v{{version}}. Saving creates a new version and keeps v{{version}} in history.",
+                    "content": "Content",
+                    "contentPlaceholder": "Start writing the chapter…",
+                    "authorNotesStart": "Author's note (start)",
+                    "authorNotesEnd": "Author's note (end)",
+                    "stylesheet": "Stylesheet (CSS)",
+                    "contentUpdatedAt": "Content updated at",
+                    "errors": {
+                        "titleRequired": "Title is required.",
+                        "titleTooLong": "Title is too long.",
+                        "statusRequired": "Status is required.",
+                        "ratingRequired": "Rating is required.",
+                        "wholeNumber": "Must be a whole number of 0 or more.",
+                        "coverNotImage": "The cover must be an image file.",
+                        "coverTooLarge": "The cover image is larger than 20 MB.",
+                        "chapterNumberRequired": "Chapter number is required.",
+                        "chapterNumberPositive": "Chapter number must be 1 or higher.",
+                        "contentRequired": "Chapter content is required."
+                    },
+                    "imageHint": "Paste or drop images into the text, or use the image button. They are uploaded right away."
+                }
+            },
             "overview": {
                 "title": "Overview",
                 "collections": "Collection",
@@ -22,18 +298,21 @@
                 "tags": "Tags",
                 "artists": "Artists",
                 "posts": "Posts",
+                "books": "Books",
                 "mediaTypes": {
                     "title": "Media Types",
                     "images": "Images",
                     "videos": "Videos",
                     "animations": "Animations",
-                    "music": "Music"
+                    "music": "Music",
+                    "books": "Books"
                 },
                 "growthChart": {
                     "title": "Growth Activity (Last 7 Days)",
                     "newCollections": "New collections",
                     "newPosts": "New posts",
                     "newTags": "New tags",
+                    "newBooks": "New books",
                     "newArtists": "New artists"
                 }
             },
@@ -58,12 +337,10 @@
                         "title": "Tags",
                         "aliases": "aliases",
                         "alias": "alias",
-                        "library": "Library",
                         "manageTags": "Manage tags",
                         "addTag": "Add tag",
                         "editTag": "Edit tag",
                         "edit": "Edit",
-                        "selectLibrary": "Select a library...",
                         "selectCategory": "Select a category...",
                         "category": "Category",
                         "tagName": "Tag name",
@@ -74,9 +351,7 @@
                             "errors": {
                                 "nameRequired": "Name is required.",
                                 "categoryRequired": "Category is required.",
-                                "libraryRequired": "Library is required.",
                                 "selectCategoryFromDropdown": "Please select a category from the dropdown.",
-                                "selectLibraryFromDropdown": "Please select a library from the dropdown.",
                                 "invalidPattern": "Tag name should only contain a-z, 0-9 and spaces between words."
                             }
                         }
@@ -125,8 +400,6 @@
                 "otherNicknames": "Alternative nicknames",
                 "editArtist": "Edit artist",
                 "searchArtists": "Search artists",
-                "addNickname": "Nickname",
-                "alternativeNicknames": "nicknames",
                 "noArtistsFound": "No aliases found. Click \"Add Artist\" to create one.",
                 "nickname": "nickname",
                 "nicknames": "nicknames",
@@ -135,13 +408,64 @@
                 "avatar": "Avatar",
                 "primaryName": "Primary nickname",
                 "nicknamePlaceholder": "Nickname",
+                "followersCount": "Followers",
                 "editArtistModal": {
                     "errors": {
                         "requiredNickname": "Nickname is required.",
                         "tooLongNickname": "Nickname shouldn't exceed 256 characters.",
-                        "invalidNicknameFormat": "Nickname should only contain a-z, 0-9, dots, underscores, hyphens, and spaces between words."
+                        "invalidNicknameFormat": "Nickname should only contain a-z, 0-9, dots, underscores, hyphens, and spaces between words.",
+                        "invalidFollowersCount": "Followers must be a whole number of 0 or more."
                     }
                 }
+            },
+            "libraries": {
+                "addLibrary": "New library",
+                "addFirstLibrary": "Create your first library",
+                "editLibrary": "Edit library",
+                "edit": "Edit",
+                "noLibraries": "You don't have any libraries yet.",
+                "name": "Name",
+                "likesEnabled": "Enable likes",
+                "dislikesEnabled": "Enable dislikes",
+                "likesOn": "Likes on",
+                "likesOff": "Likes off",
+                "dislikesOn": "Dislikes on",
+                "dislikesOff": "Dislikes off",
+                "created": "Created",
+                "clear": "Clear",
+                "clearLibrary": "Clear library content",
+                "clearIntro": "Choose what to remove from \"{{title}}\". The library itself and anything you don't select stay. Removal runs in the background and can't be undone.",
+                "clearReferencesHint": "Removing tags or artists also affects the books and posts that use them.",
+                "clearConfirm": "Remove selected",
+                "clearStarted": "Clearing \"{{title}}\" started. It runs in the background and may take a while.",
+                "selectAll": "Select all",
+                "selectNone": "Select none",
+                "delete": "Delete",
+                "deleteLibrary": "Delete library",
+                "deleteWarning": "This permanently deletes \"{{title}}\" and everything in it. This can't be undone. Deletion is scheduled and runs in the background, so the content disappears gradually.",
+                "deleteConfirm": "Schedule deletion",
+                "typeToConfirm": "Type \"{{title}}\" to confirm:",
+                "errors": {
+                    "nameRequired": "Name is required.",
+                    "nameTooLong": "Name is too long."
+                },
+                "deleteScheduled": "Deletion of \"{{title}}\" is scheduled. It runs in the background and the library disappears once it's done.",
+                "removing": "Removal in progress…",
+                "removingHint": "Runs in the background; content disappears gradually. Clear and delete are unavailable until it finishes.",
+                "removalScheduled": "Removal scheduled…",
+                "removal": {
+                    "deletion": {
+                        "scheduled": "Deletion scheduled",
+                        "running": "Deleting…"
+                    },
+                    "clearing": {
+                        "scheduled": "Clearing scheduled",
+                        "running": "Clearing…"
+                    }
+                },
+                "clearingParts": "Clearing: {{parts}}.",
+                "chaptersCount": "{{count}} chapters",
+                "categoriesCount": "{{count}} categories"
             }
         }
     },
@@ -162,7 +486,9 @@
         "login": {
             "signIn": "Sign In",
             "loginToContinue": "Log in to your account to continue",
-            "continueWithPurifyAuth": "Continue with FurrifyAuth"
+            "continueWithPurifyAuth": "Continue with FurrifyAuth",
+            "finishingSignIn": "Finishing sign-in… The login server was slow to respond, trying again.",
+            "signInFailed": "Sign-in couldn't be completed because the login server isn't responding. Please try again in a moment."
         }
     },
     "notFound": {

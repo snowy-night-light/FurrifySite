@@ -1,0 +1,146 @@
+<div class="w-full flex flex-col gap-6">
+    <div class="flex flex-wrap justify-between items-center gap-3 w-full">
+        <h1 class="text-2xl sm:text-3xl font-bold">{{ 'app.dashboard.sidebar.manageLibraries' | translate }}</h1>
+        <div class="flex items-center gap-2 ml-auto">
+            <ui-refresh-button [isRefreshing]="isFetching()" (refresh)="refresh()"></ui-refresh-button>
+            <button class="add-library-btn btn btn-primary font-bold" (click)="openCreate()" [attr.aria-label]="'app.dashboard.libraries.addLibrary' | translate">
+                <i class="bi bi-plus-lg"></i> <span class="hidden min-[400px]:inline">{{ 'app.dashboard.libraries.addLibrary' | translate }}</span>
+            </button>
+        </div>
+    </div>
+
+    @if (isFetching() && libraries().length === 0) {
+        <div class="w-full flex justify-center p-12">
+            <span class="loading loading-spinner w-14 h-14 text-primary"></span>
+        </div>
+    } @else if (libraries().length === 0) {
+        <div class="card bg-base-100 border border-base-200 shadow-sm">
+            <div class="card-body items-center text-center py-12">
+                <i class="bi bi-folder-plus text-5xl text-base-content/20"></i>
+                <p class="text-base-content/60">{{ 'app.dashboard.libraries.noLibraries' | translate }}</p>
+                <button class="btn btn-primary mt-2" (click)="openCreate()">
+                    <i class="bi bi-plus-lg"></i> {{ 'app.dashboard.libraries.addFirstLibrary' | translate }}
+                </button>
+            </div>
+        </div>
+    } @else {
+        <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4 min-w-0">
+            @for (library of libraries(); track library.id) {
+                @let deleting = removingIds().has(library.id ?? '');
+                @let removal = removalState(library);
+                <div class="library-card card bg-base-100 border border-base-200 shadow-sm" [class.opacity-60]="deleting">
+                    <div class="card-body p-4 sm:p-5 gap-4 min-w-0">
+                        <div class="flex items-start gap-3">
+                            <div class="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+                                <i class="bi bi-folder2 text-xl"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <h2 class="font-bold text-lg truncate" [title]="library.title">{{ library.title }}</h2>
+                                @if (library.createdAt) {
+                                    <p class="text-xs text-base-content/50">{{ 'app.dashboard.libraries.created' | translate }} {{ library.createdAt | date:'mediumDate' }}</p>
+                                }
+                            </div>
+                            @if (removal) {
+                                <span class="badge badge-sm gap-1 shrink-0"
+                                      [class.badge-warning]="removal.phase === 'running'" [class.badge-ghost]="removal.phase === 'scheduled'"
+                                      [title]="'app.dashboard.libraries.removingHint' | translate">
+                                    @if (removal.phase === 'running') {
+                                        <span class="loading loading-spinner loading-xs"></span>
+                                    } @else {
+                                        <i class="bi bi-clock"></i>
+                                    }
+                                    {{ removalLabelKey(removal) | translate }}
+                                </span>
+                            } @else {
+                                <button class="btn btn-sm btn-ghost btn-square" [title]="'app.dashboard.libraries.edit' | translate" (click)="openEdit(library)">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                            }
+                        </div>
+
+                        <div class="flex flex-wrap gap-2">
+                            <span class="badge badge-sm gap-1" [class.badge-success]="library.likesEnabled" [class.badge-ghost]="!library.likesEnabled">
+                                <i class="bi bi-hand-thumbs-up"></i> {{ (library.likesEnabled ? 'app.dashboard.libraries.likesOn' : 'app.dashboard.libraries.likesOff') | translate }}
+                            </span>
+                            <span class="badge badge-sm gap-1" [class.badge-success]="library.dislikesEnabled" [class.badge-ghost]="!library.dislikesEnabled">
+                                <i class="bi bi-hand-thumbs-down"></i> {{ (library.dislikesEnabled ? 'app.dashboard.libraries.dislikesOn' : 'app.dashboard.libraries.dislikesOff') | translate }}
+                            </span>
+                        </div>
+
+                        @let libStats = counts()[library.id ?? ''];
+                        <div class="grid grid-cols-3 min-[480px]:grid-cols-5 gap-x-1 gap-y-2">
+                            @for (item of countItems; track item.field) {
+                                @let count = stat(libStats, item.field);
+                                @let linked = !!item.route && !deleting;
+                                <a class="flex flex-col items-center gap-0.5 rounded-lg py-2 transition-colors min-w-0"
+                                   [class.hover:bg-base-200]="linked"
+                                   [class.pointer-events-none]="!linked"
+                                   [routerLink]="linked ? ['/dashboard', library.id, item.route] : null"
+                                   [title]="item.key | translate">
+                                    <i [class]="item.icon + ' text-base-content/50'"></i>
+                                    @if (libStats === undefined) {
+                                        <span class="h-5 w-8 rounded bg-base-300 animate-pulse"></span>
+                                    } @else {
+                                        <span class="font-bold tabular-nums text-sm leading-5">{{ count === null ? '–' : (count | number) }}</span>
+                                    }
+                                    <span class="text-[10px] uppercase tracking-wide text-base-content/50 truncate max-w-full">{{ item.key | translate }}</span>
+                                    @if (item.secondary && libStats) {
+                                        @let secondary = stat(libStats, item.secondary.field);
+                                        @if (secondary !== null) {
+                                            <span class="text-[10px] text-base-content/40 tabular-nums truncate max-w-full">{{ item.secondary.key | translate:{ count: (secondary | number) } }}</span>
+                                        }
+                                    }
+                                </a>
+                            }
+                        </div>
+
+                        @if (deleting) {
+                            <p class="text-sm text-base-content/60 pt-1 border-t border-base-200">
+                                <i class="bi bi-info-circle"></i>
+                                @if (removal?.parts?.length) {
+                                    {{ 'app.dashboard.libraries.clearingParts' | translate:{ parts: removalParts(removal!) } }}
+                                }
+                                {{ 'app.dashboard.libraries.removingHint' | translate }}
+                            </p>
+                        } @else {
+                            <div class="flex flex-wrap items-center justify-end gap-1 pt-1 border-t border-base-200">
+                                <button class="clear-library-btn btn btn-sm btn-ghost text-warning" (click)="openClear(library)">
+                                    <i class="bi bi-eraser"></i> {{ 'app.dashboard.libraries.clear' | translate }}
+                                </button>
+                                <button class="delete-library-btn btn btn-sm btn-ghost text-error" (click)="openDelete(library)">
+                                    <i class="bi bi-trash"></i> {{ 'app.dashboard.libraries.delete' | translate }}
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<ui-modal-dialog #editDialog
+    [titleKey]="editDialogData()?.data?.id ? 'app.dashboard.libraries.editLibrary' : 'app.dashboard.libraries.addLibrary'"
+    [component]="LibraryEdit"
+    [data]="editDialogData()"
+    class="edit-library-dialog"
+    [onSave]="onSave"></ui-modal-dialog>
+
+<ui-modal-dialog #clearDialog
+    [titleKey]="'app.dashboard.libraries.clearLibrary'"
+    [component]="LibraryClear"
+    [data]="clearDialogData()"
+    [saveKey]="'app.dashboard.libraries.clearConfirm'"
+    [saveClass]="'btn-error'"
+    [boxClass]="'modal-box max-w-xl focus:outline-none'"
+    class="clear-library-dialog"
+    [onSave]="onClear"></ui-modal-dialog>
+
+<ui-modal-dialog #deleteDialog
+    [titleKey]="'app.dashboard.libraries.deleteLibrary'"
+    [component]="LibraryDelete"
+    [data]="deleteDialogData()"
+    [saveKey]="'app.dashboard.libraries.deleteConfirm'"
+    [saveClass]="'btn-error'"
+    class="delete-library-dialog"
+    [onSave]="onDelete"></ui-modal-dialog>

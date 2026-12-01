@@ -1,4 +1,4 @@
-<div class="w-full search-bar">
+<div class="w-full search-bar" (keydown.enter)="submitNow($event)">
     <ui-input-field
         type="search"
         [formField]="searchForm.query"

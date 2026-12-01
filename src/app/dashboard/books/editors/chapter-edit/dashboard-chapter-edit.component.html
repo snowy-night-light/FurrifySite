@@ -1,0 +1,29 @@
+<form class="flex flex-col gap-5 pt-2 pb-4">
+    <div class="grid grid-cols-[1fr_5.5rem] sm:grid-cols-[1fr_8rem] gap-3 sm:gap-4">
+        <ui-label [text]="'app.dashboard.books.editor.chapterTitle' | translate" type="float">
+            <ui-input-field [type]="'text'" [formField]="chapterForm.title" [placeholder]="'app.dashboard.books.editor.chapterTitle' | translate"></ui-input-field>
+        </ui-label>
+        <ui-label [text]="'app.dashboard.books.editor.chapterNumber' | translate" type="float">
+            <ui-input-field [type]="'number'" [formField]="chapterForm.chapterNumber" [placeholder]="'#'"></ui-input-field>
+        </ui-label>
+    </div>
+
+    <ui-label [text]="'app.dashboard.books.editor.publishDate' | translate">
+        <ui-input-field [type]="'datetime-local'" [formField]="chapterForm.publishDate"></ui-input-field>
+    </ui-label>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <ui-label [text]="'app.dashboard.books.editor.views' | translate">
+            <ui-input-field [type]="'number'" [formField]="chapterForm.views"></ui-input-field>
+        </ui-label>
+        <ui-label [text]="'app.dashboard.books.editor.externalId' | translate">
+            <ui-input-field [type]="'text'" [formField]="chapterForm.externalId"></ui-input-field>
+        </ui-label>
+    </div>
+
+    @if (!isEdit()) {
+        <p class="text-sm text-base-content/60">
+            <i class="bi bi-info-circle"></i> {{ 'app.dashboard.books.editor.chapterContentHint' | translate }}
+        </p>
+    }
+</form>

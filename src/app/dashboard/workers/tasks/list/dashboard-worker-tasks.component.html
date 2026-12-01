@@ -1,0 +1,117 @@
+<div class="lg:p-6 max-w-6xl mx-auto min-w-0">
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold">{{ 'app.workers.tasks.list.workerTasks' | translate }}</h1>
+            <p class="text-base-content/60 sm:text-lg mt-1">{{ 'app.workers.tasks.list.viewAndManage' | translate }}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+            <ui-select class="w-full sm:w-48" size="md" [options]="sourceFilters()" [value]="sourceFilter()" (valueChange)="setSourceFilter($event)">
+            </ui-select>
+
+            <div class="join w-full sm:w-auto">
+                <ui-select class="w-1/2 sm:w-48 join-item" size="md" [options]="sortFields()" [value]="sortField()" (valueChange)="setSortField($event)">
+                </ui-select>
+                <ui-select class="w-1/2 sm:w-48 join-item" size="md" [options]="sortDirections()" [value]="sortDirection()" (valueChange)="setSortDirection($event)">
+                </ui-select>
+            </div>
+
+            <ui-select class="w-full sm:w-48" size="md" [options]="timeFilters()" [value]="timeFilter()" (valueChange)="setTimeFilter($event)">
+            </ui-select>
+            <ui-select class="w-full sm:w-48" size="md" [options]="statusFilters()" [value]="statusFilter()" (valueChange)="setStatusFilter($event)">
+            </ui-select>
+            <ui-refresh-button title="Refresh tasks" [isRefreshing]="isRefreshing()" (refresh)="refresh()"></ui-refresh-button>
+        </div>
+    </div>
+
+    <div class="bg-base-100 rounded-box border border-base-content/10 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="table w-full">
+                <thead>
+                    <tr class="bg-base-200/50">
+                        <th>{{ 'app.workers.tasks.list.type' | translate }}</th>
+                        <th>{{ 'app.workers.tasks.list.status' | translate }}</th>
+                        <th>{{ 'app.workers.tasks.list.issues' | translate }}</th>
+                        <th>{{ 'app.workers.tasks.list.date' | translate }}</th>
+                        <th class="w-16"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (combinedTasks().length) {
+                        @for (task of combinedTasks(); track task.id) {
+                            <tr class="hover:bg-base-200/50 transition-colors cursor-pointer" [routerLink]="task.source === 'plugin-import' ? ['/dashboard/workers/tasks/plugin/imports', task.id] : ['/dashboard/workers/tasks/book/files', task.id]">
+                                <td>
+                                    <div class="flex items-center gap-3">
+                                        <i [class]="task.source === 'plugin-import' ? 'bi bi-cloud-arrow-up text-2xl text-primary' : 'bi bi-file-earmark-text text-2xl text-secondary'"></i>
+                                        <div>
+                                            <div class="font-medium">{{ task.label }}</div>
+                                            <div class="text-sm text-base-content/60">{{ task.source }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span [class]="['badge', statusClass(task.status), 'badge-sm', 'md:badge-md', 'whitespace-nowrap'].join(' ')">
+                                        {{ statusLabel(task.status) | titlecase }}
+                                    </span>
+                                    @if (task.status === WorkStatus.IN_PROGRESS) {
+                                        <span class="loading loading-spinner loading-xs md:loading-sm text-warning ml-2 align-middle"></span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="flex flex-wrap gap-1 md:gap-2">
+                                        @if (task.errors?.length) {
+                                            <span class="badge badge-error badge-sm md:badge-md whitespace-nowrap">{{ task.errors?.length }} error{{ task.errors?.length === 1 ? '' : 's' }}</span>
+                                        }
+                                        @if (task.warnings?.length) {
+                                            <span class="badge badge-warning badge-sm md:badge-md whitespace-nowrap">{{ task.warnings?.length }} warning{{ task.warnings?.length === 1 ? '' : 's' }}</span>
+                                        }
+                                        @if (!task.errors?.length && !task.warnings?.length) {
+                                            <span class="text-base-content/40">-</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="whitespace-nowrap">
+                                    @if (sortField() === 'createdAt') {
+                                        {{ task.createdAt ? (task.createdAt | date:'medium') : '-' }}
+                                    } @else if (sortField() === 'startedAt') {
+                                        {{ task.startedAt ? (task.startedAt | date:'medium') : '-' }}
+                                    } @else if (sortField() === 'finishedAt') {
+                                        {{ task.finishedAt ? (task.finishedAt | date:'medium') : '-' }}
+                                    }
+                                </td>
+                                <td>
+                                    @if (isActive(task)) {
+                                        <button type="button" class="btn btn-ghost btn-circle text-error" [title]="'app.workers.tasks.list.cancelTasks' | translate"
+                                                [disabled]="isCancelling(task)" (click)="cancel($event, task)">
+                                            @if (isCancelling(task)) {
+                                                <span class="loading loading-spinner loading-md"></span>
+                                            } @else {
+                                                <i class="bi bi-x-lg text-xl"></i>
+                                            }
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    } @else if (!isRefreshing()) {
+                        <tr>
+                            <td colspan="5" class="text-center py-12 text-base-content/60 text-xl">
+                                {{ 'app.workers.tasks.list.noWorkerTasks' | translate }}
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (totalPages() > 0) {
+        <div class="mt-6 flex justify-center">
+            <ui-pagination
+                [currentPage]="currentPage()"
+                [totalPages]="totalPages()"
+                [totalElements]="totalElements()"
+                (pageChange)="setPage($event)">
+            </ui-pagination>
+        </div>
+    }
+</div>

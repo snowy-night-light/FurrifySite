@@ -1,9 +1,13 @@
 @let size = this.size();
 @let color = this.color();
 
-<label class="flex items-center gap-3 w-full transition-all focus-within:outline-none!" [ngClass]="{
+<label class="flex items-center gap-3 w-full transition-all focus-within:outline-none!"
+       [class.cursor-not-allowed]="disabled()"
+       [class.opacity-50]="disabled() && type() === 'file'"
+       [ngClass]="{
                 'input': type() !== 'file',
-                'px-5': type() !== 'file',
+                'px-5': type() !== 'file' && type() !== 'datetime-local',
+                'pl-3 pr-5': type() === 'datetime-local',
                 'input-bordered border-2': bordered() && type() !== 'file',
                 'input-xs': size === 'xs' && type() !== 'file',
                 'input-sm': size === 'sm' && type() !== 'file',
@@ -32,9 +36,15 @@
                [attr.list]="datasetId()" [disabled]="disabled()" (focus)="focus.emit($event)" (change)="change.emit($event)"
                [value]="value() ?? ''" (input)="onInput($event)" (blur)="onBlur()"/>
     } @else {
-        <input type="file" class="grow outline-none bg-transparent w-full text-sm text-base-content/70 cursor-pointer
+        <input type="file" class="grow outline-none bg-transparent w-full text-sm text-base-content/70
                file:mr-4 file:py-2 file:px-6
-               file:rounded-full file:border file:border-base-content/20 file:font-semibold hover:file:bg-base-content/10 file:transition-colors" [placeholder]="placeholder()"
+               file:rounded-full file:border file:border-base-content/20 file:font-semibold file:transition-colors
+               disabled:cursor-not-allowed disabled:opacity-50 disabled:file:cursor-not-allowed disabled:file:opacity-50 disabled:file:border-base-content/10"
+               [ngClass]="{
+                   'cursor-pointer hover:file:bg-base-content/10': !disabled(),
+                   'cursor-not-allowed': disabled()
+               }"
+               [placeholder]="placeholder()"
                [disabled]="disabled()" (focus)="focus.emit($event)" (change)="change.emit($event)"
                [accept]="accept()" [multiple]="multiple()"
                (input)="onInput($event)" (blur)="onBlur()"/>

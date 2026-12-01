@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.0",
+  "openapi": "3.0.1",
   "info": {
     "title": "OpenAPI definition",
     "version": "v0"
@@ -24,8 +24,8 @@
         "operationId": "AttachmentFileV1RestController_getAllPaged",
         "parameters": [
           {
-            "name": "spec",
-            "in": "query",
+            "name": "Furrify-Spec",
+            "in": "header",
             "required": false,
             "schema": {
               "type": "string"
@@ -57,16 +57,15 @@
         "tags": [
           "attachment-file-v-1-rest-controller"
         ],
-        "operationId": "AttachmentFileV1RestController_save",
+        "operationId": "AttachmentFileV1RestController_saveWithUpload",
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/CreateAttachmentFileRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -78,6 +77,19 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/files/migration/jxl/originals/removal": {
+      "post": {
+        "tags": [
+          "jxl-migration-v-1-rest-controller"
+        ],
+        "operationId": "JxlMigrationV1RestController_removeOriginals",
+        "responses": {
+          "202": {
+            "description": "Accepted"
           }
         }
       }
@@ -138,7 +150,7 @@
         "tags": [
           "attachment-file-v-1-rest-controller"
         ],
-        "operationId": "AttachmentFileV1RestController_patch",
+        "operationId": "AttachmentFileV1RestController_patchWithUpload",
         "parameters": [
           {
             "name": "id",
@@ -152,13 +164,12 @@
         ],
         "requestBody": {
           "content": {
-            "application/json": {
+            "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/PatchAttachmentFileRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -173,26 +184,137 @@
           }
         }
       }
+    },
+    "/v1/files/{id}/thumbnail/fallback": {
+      "get": {
+        "tags": [
+          "jxl-fallback-v-1-rest-controller"
+        ],
+        "operationId": "JxlFallbackV1RestController_thumbnailFallback",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/files/{id}/fallback": {
+      "get": {
+        "tags": [
+          "jxl-fallback-v-1-rest-controller"
+        ],
+        "operationId": "JxlFallbackV1RestController_fileFallback",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/files/migration/jxl/status": {
+      "get": {
+        "tags": [
+          "jxl-migration-v-1-rest-controller"
+        ],
+        "operationId": "JxlMigrationV1RestController_status",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/files/bulk": {
+      "delete": {
+        "tags": [
+          "attachment-file-v-1-rest-controller"
+        ],
+        "operationId": "AttachmentFileV1RestController_deleteBulk",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
       "CreateAttachmentFileRequest": {
+        "required": [
+          "file",
+          "fileName"
+        ],
         "type": "object",
         "properties": {
           "fileName": {
-            "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "type": "string"
           },
           "file": {
             "type": "string",
             "format": "binary"
           }
-        },
-        "required": [
-          "file",
-          "fileName"
-        ]
+        }
       },
       "AttachmentFileDTO": {
         "type": "object",
@@ -226,6 +348,9 @@
           "fileName": {
             "type": "string"
           },
+          "fileExtension": {
+            "type": "string"
+          },
           "fileHashes": {
             "type": "array",
             "items": {
@@ -252,6 +377,30 @@
           },
           "storageServiceId": {
             "type": "string"
+          },
+          "originalMimeType": {
+            "type": "string"
+          },
+          "originalFileExtension": {
+            "type": "string"
+          },
+          "jxlConversionStatus": {
+            "$ref": "#/components/schemas/JxlConversionStatus"
+          },
+          "originalFileRemoved": {
+            "type": "boolean"
+          },
+          "originalMetadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            }
+          },
+          "fallbackPath": {
+            "type": "string"
+          },
+          "thumbnailFallbackPath": {
+            "type": "string"
           }
         }
       },
@@ -263,8 +412,18 @@
           },
           "hash": {
             "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/AttachmentFileHashTarget"
           }
         }
+      },
+      "AttachmentFileHashTarget": {
+        "type": "string",
+        "enum": [
+          "ORIGINAL",
+          "STORED"
+        ]
       },
       "AttachmentFileHashType": {
         "type": "string",
@@ -280,10 +439,19 @@
           "UPLOADED"
         ]
       },
+      "JxlConversionStatus": {
+        "type": "string",
+        "enum": [
+          "CONVERTED",
+          "FAILED",
+          "NOT_APPLICABLE"
+        ]
+      },
       "PatchAttachmentFileRequest": {
         "type": "object",
         "properties": {
           "fileName": {
+            "minLength": 1,
             "type": "string"
           },
           "file": {
@@ -296,14 +464,14 @@
         "type": "object",
         "properties": {
           "page": {
+            "minimum": 0,
             "type": "integer",
-            "format": "int32",
-            "minimum": 0
+            "format": "int32"
           },
           "size": {
+            "minimum": 1,
             "type": "integer",
-            "format": "int32",
-            "minimum": 1
+            "format": "int32"
           },
           "sort": {
             "type": "array",
@@ -314,6 +482,12 @@
         }
       },
       "PageMetadata": {
+        "required": [
+          "number",
+          "size",
+          "totalElements",
+          "totalPages"
+        ],
         "type": "object",
         "properties": {
           "size": {
@@ -335,6 +509,10 @@
         }
       },
       "PagedModelAttachmentFileDTO": {
+        "required": [
+          "content",
+          "page"
+        ],
         "type": "object",
         "properties": {
           "content": {
@@ -345,6 +523,31 @@
           },
           "page": {
             "$ref": "#/components/schemas/PageMetadata"
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "converted": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "notApplicable": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "originalsOnDisk": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       }

@@ -1,0 +1,20 @@
+<textarea
+    [id]="id()"
+    class="textarea w-full transition-all focus:outline-none! focus:border-primary! disabled:cursor-not-allowed disabled:opacity-50"
+    [ngClass]="{
+        'textarea-bordered border-2': bordered(),
+        'textarea-error': invalid(),
+        'font-mono text-sm leading-relaxed': code()
+    }"
+    [rows]="rows()"
+    [placeholder]="placeholder()"
+    [disabled]="disabled()"
+    [value]="value() ?? ''"
+    [attr.spellcheck]="code() ? 'false' : null"
+    (input)="onInput($event)"
+    (blur)="onBlur()"></textarea>
+
+@let validationFeedback = this.validationFeedback();
+@if (validationFeedback && !hideValidation()) {
+    <ui-validation-feedback [feedback]="validationFeedback"></ui-validation-feedback>
+}

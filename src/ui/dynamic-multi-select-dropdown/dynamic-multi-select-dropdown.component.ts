@@ -1,4 +1,4 @@
-import {Component, input, OnInit, computed, signal, effect, untracked, ViewChild, viewChild} from '@angular/core';
+import {Component, input, OnInit, signal, effect, untracked, viewChild} from '@angular/core';
 import {UiFormControl} from '../core/abstract/ui-form-control.abstract';
 import {CrudDataSet} from '../../store/common/crud/crud-data-set';
 import {BaseEntity} from '../../openapi/base/base-entity.interface';
@@ -6,6 +6,7 @@ import {CreateRequest} from '../../openapi/base/create-request.interface';
 import {PatchRequest} from '../../openapi/base/patch-request.interface';
 import {DynamicDropdownComponent, DynamicDropdownItem, DynamicDropdownSearchGroup} from '../dynamic-dropdown/dynamic-dropdown.component';
 import {InputFieldComponent} from '../input-field/input-field.component';
+import {EntitySpecification} from '../../store/common/specification';
 
 import {ValidationFeedbackComponent} from '../validation-feedback/validation-feedback.component';
 
@@ -23,6 +24,8 @@ export class DynamicMultiSelectDropdownComponent<DTO extends BaseEntity, CREATE_
     dataset = input.required<CrudDataSet<DTO, CREATE_REQ, PATCH_REQ>>();
     searchGroup = input.required<DynamicDropdownSearchGroup[]>();
     mapDisplayItem = input.required<(dto: DTO) => DynamicDropdownItem<ITEM_VALUE>>();
+
+    baseSpecification = input<EntitySpecification | undefined>(undefined);
 
     initialDisplayItems = input<DynamicDropdownItem<ITEM_VALUE>[]>([]);
 

@@ -21,7 +21,7 @@ import {
 } from '../../../../../../ui/dynamic-dropdown/dynamic-dropdown.component';
 import {CrudDataSet} from '../../../../../../store/common/crud/crud-data-set';
 import {CrudDataSource} from '../../../../../../store/common/crud/crud-data-source';
-import {disabled, form, FormField, required, validate, SchemaPath, pattern} from '@angular/forms/signals';
+import {form, FormField, required, pattern} from '@angular/forms/signals';
 import {dependsOnField} from '../../../../../../ui/core/validator/depends-on-field.validator';
 import {TranslatePipe} from '@ngx-translate/core';
 import {SpecOperator} from '../../../../../../store/common/specification';
@@ -31,6 +31,8 @@ export interface EditTagFormModel {
     categoryName: string;
     categoryId: string;
 }
+
+const TAG_NAME_PATTERN = /^[a-zA-Z0-9]+(?: [a-zA-Z0-9]+)*$/;
 
 @Component({
     selector: 'app-dashboard-tag-edit',
@@ -121,7 +123,7 @@ export class DashboardTagEdit implements ModalComponent<TagDTO>, OnInit {
 
     tagForm = form(this.tagModel, (schemaPath) => {
         required(schemaPath.name, {message: this.translatePipe.transform('app.dashboard.tags.tabs.tags.editTagModal.errors.nameRequired') });
-        pattern(schemaPath.name, new RegExp('^[a-z0-9]+(?: [a-z0-9]+)*$'), {message: this.translatePipe.transform('app.dashboard.tags.tabs.tags.editTagModal.errors.invalidPattern')}),
+        pattern(schemaPath.name, TAG_NAME_PATTERN, {message: this.translatePipe.transform('app.dashboard.tags.tabs.tags.editTagModal.errors.invalidPattern')}),
 
         dependsOnField(schemaPath.categoryName, schemaPath.categoryId, {message: this.translatePipe.transform('app.dashboard.tags.tabs.tags.editTagModal.errors.selectCategoryFromDropdown')});
         required(schemaPath.categoryName, {message: this.translatePipe.transform('app.dashboard.tags.tabs.tags.editTagModal.errors.categoryRequired')});

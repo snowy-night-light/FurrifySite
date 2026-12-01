@@ -12,7 +12,7 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_STORAGE, CLIENT_CONTEXT_TOKEN_STORAGE } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { Pageable, RequestOptions, PagedModelLibraryDTO, CreateLibraryRequest, LibraryDTO, PatchLibraryRequest } from "../models";
+import { Pageable, RequestOptions, PagedModelLibraryDTO, CreateLibraryRequest, LibraryDTO, LibraryContent, PatchLibraryRequest, LibraryStatisticsDto } from "../models";
 import { PagedRestService } from "../../../base/paged-rest-service.interface";
 
 @Injectable({ providedIn: "root" })
@@ -26,16 +26,13 @@ export class LibraryV1RestControllerService implements PagedRestService<LibraryD
         return context.set(this.clientContextToken, 'Storage');
     }
 
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<PagedModelLibraryDTO>;
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<PagedModelLibraryDTO>>;
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<PagedModelLibraryDTO>>;
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    getAllPaged(pageable: Pageable, observe?: 'body', options?: RequestOptions<'json'>): Observable<PagedModelLibraryDTO>;
+    getAllPaged(pageable: Pageable, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<PagedModelLibraryDTO>>;
+    getAllPaged(pageable: Pageable, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<PagedModelLibraryDTO>>;
+    getAllPaged(pageable: Pageable, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/v1/libraries`;
 
         let params = new HttpParams();
-        if (spec != null) {
-            params = HttpParamsBuilder.addToHttpParams(params, spec, 'spec');
-        }
         if (pageable != null) {
             params = HttpParamsBuilder.addToHttpParams(params, pageable, 'pageable');
         }
@@ -84,6 +81,123 @@ export class LibraryV1RestControllerService implements PagedRestService<LibraryD
 
         return this.httpClient.request('post', url, {
             body: createLibraryRequest,
+            observe,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
+    clear(id: string, parts: Array<LibraryContent>, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    clear(id: string, parts: Array<LibraryContent>, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    clear(id: string, parts: Array<LibraryContent>, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    clear(id: string, parts: Array<LibraryContent>, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/v1/libraries/${id}/clear`;
+
+        let params = new HttpParams();
+        if (parts != null) {
+            params = HttpParamsBuilder.addToHttpParams(params, parts, 'parts');
+        }
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+
+        return this.httpClient.request('post', url, {
+            body: null,
+            observe,
+            headers,
+            params,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
+    saveBulk(requestBody: Array<CreateLibraryRequest>, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<LibraryDTO>>;
+    saveBulk(requestBody: Array<CreateLibraryRequest>, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<LibraryDTO>>>;
+    saveBulk(requestBody: Array<CreateLibraryRequest>, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<LibraryDTO>>>;
+    saveBulk(requestBody: Array<CreateLibraryRequest>, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/v1/libraries/bulk`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Advertise the response content type declared in the spec
+        if (!headers.has('Accept')) {
+            headers = headers.set('Accept', 'application/json');
+        }
+        // Set Content-Type for JSON requests if not already set
+        if (!headers.has('Content-Type')) {
+            headers = headers.set('Content-Type', 'application/json');
+        }
+
+        return this.httpClient.request('post', url, {
+            body: requestBody,
+            observe,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
+    patchBulk(requestBody: Record<string, any>, observe?: 'body', options?: RequestOptions<'json'>): Observable<Array<LibraryDTO>>;
+    patchBulk(requestBody: Record<string, any>, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<Array<LibraryDTO>>>;
+    patchBulk(requestBody: Record<string, any>, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<Array<LibraryDTO>>>;
+    patchBulk(requestBody: Record<string, any>, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/v1/libraries/bulk`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Advertise the response content type declared in the spec
+        if (!headers.has('Accept')) {
+            headers = headers.set('Accept', 'application/json');
+        }
+        // Set Content-Type for JSON requests if not already set
+        if (!headers.has('Content-Type')) {
+            headers = headers.set('Content-Type', 'application/json');
+        }
+
+        return this.httpClient.request('patch', url, {
+            body: requestBody,
+            observe,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
+    deleteBulk(requestBody: Array<string>, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    deleteBulk(requestBody: Array<string>, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    deleteBulk(requestBody: Array<string>, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    deleteBulk(requestBody: Array<string>, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/v1/libraries/bulk`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Set Content-Type for JSON requests if not already set
+        if (!headers.has('Content-Type')) {
+            headers = headers.set('Content-Type', 'application/json');
+        }
+
+        return this.httpClient.request('delete', url, {
             observe,
             headers,
             reportProgress: options?.reportProgress,
@@ -163,6 +277,32 @@ export class LibraryV1RestControllerService implements PagedRestService<LibraryD
         }
 
         return this.httpClient.request('delete', url, {
+            observe,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
+    statistics(id: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<LibraryStatisticsDto>;
+    statistics(id: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<LibraryStatisticsDto>>;
+    statistics(id: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<LibraryStatisticsDto>>;
+    statistics(id: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/v1/libraries/${id}/statistics`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Advertise the response content type declared in the spec
+        if (!headers.has('Accept')) {
+            headers = headers.set('Accept', 'application/json');
+        }
+
+        return this.httpClient.request('get', url, {
             observe,
             headers,
             reportProgress: options?.reportProgress,

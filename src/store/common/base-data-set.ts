@@ -6,6 +6,11 @@ import {TranslateService} from '@ngx-translate/core';
 
 import {BaseDataSource} from './base-data-source';
 
+export interface DataSetRequestOptions {
+    /** Skip error toasts, e.g. for background polling or lookups where the caller handles failures itself. */
+    quiet?: boolean;
+}
+
 export abstract class BaseDataSet {
 
     protected readonly toastService: UiToastService = inject(UiToastService);
@@ -18,8 +23,8 @@ export abstract class BaseDataSet {
         return this.dataSource.getIsFetchingSignal();
     }
 
-    protected handleError<T>(titleKey?: string) {
-        return (source: Observable<T>) => source.pipe(
+    protected handleError<T>(titleKey?: string, options?: DataSetRequestOptions) {
+        return (source: Observable<T>) => options?.quiet ? source : source.pipe(
             catchError((error) => {
                 const titleText = titleKey ? this.translateService.instant(titleKey) : error.message;
                 const backendMessage = error?.status === 0 ? null : error?.error?.message;

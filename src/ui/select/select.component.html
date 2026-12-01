@@ -1,0 +1,46 @@
+@let size = this.size();
+@let color = this.color();
+
+<label class="form-control w-full" [class.cursor-not-allowed]="disabled()">
+    <select
+        style="outline: none !important; box-shadow: none !important;"
+        class="select w-full pr-8 transition-all focus:outline-none! disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-base-200"
+        [ngClass]="{
+            'text-base-content': !disabled(),
+            'select-bordered border-2': bordered(),
+            'select-xs': size === 'xs',
+            'select-sm': size === 'sm',
+            'select-md': size === 'md',
+            'select-lg': size === 'lg',
+            'select-xl': size === 'xl',
+            'focus:!border-neutral': color === 'neutral',
+            'focus:!border-primary': color === 'primary',
+            'focus:!border-secondary': color === 'secondary',
+            'focus:!border-accent': color === 'accent',
+            'focus:!border-info': color === 'info',
+            'focus:!border-success': color === 'success',
+            'focus:!border-warning': color === 'warning',
+            'focus:!border-ghost': color === 'ghost',
+            'focus:!border-white': color === 'white',
+            'select-error': (color === 'error') || invalid(),
+            'rounded-full': rounded()
+        }"
+        [disabled]="disabled()"
+        (focus)="focus.emit($event)"
+        (change)="onSelectChange($event)"
+        (blur)="onBlur()">
+
+        @if (placeholder()) {
+            <option disabled [selected]="!value() || value() === ''">{{ placeholder() }}</option>
+        }
+
+        @for (option of options(); track option.value) {
+            <option [value]="option.value" [selected]="value() === option.value" [disabled]="option.disabled">{{ option.label }}</option>
+        }
+    </select>
+</label>
+
+@let validationFeedback = this.validationFeedback();
+@if (validationFeedback && !hideValidation()) {
+    <ui-validation-feedback [feedback]="validationFeedback"></ui-validation-feedback>
+}

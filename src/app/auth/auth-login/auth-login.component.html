@@ -3,9 +3,24 @@
   <p class="text-base-content/70 mt-2">{{ 'auth.login.loginToContinue' | translate }}</p>
 </div>
 
+@if (callbackState() === 'retrying') {
+  <div class="alert bg-info/10 border-none text-base-content text-sm">
+    <span class="loading loading-spinner loading-sm text-info"></span>
+    <span>{{ 'auth.login.finishingSignIn' | translate }}</span>
+  </div>
+} @else if (callbackState() === 'failed') {
+  <div class="alert bg-warning/10 border-none text-base-content text-sm">
+    <i class="bi bi-exclamation-triangle text-warning"></i>
+    <span>{{ 'auth.login.signInFailed' | translate }}</span>
+  </div>
+}
+
 <div class="mt-8">
-  <button type="button" class="btn btn-primary w-full" id="login-btn" (click)="login()">
-    <img ngSrc="favicon.png" width="24" height="24" alt="FurrifyAuth" class="h-6 w-auto shrink-0 mr-2" />
+  <button type="button" class="btn btn-primary w-full" id="login-btn" [disabled]="callbackState() === 'retrying'" (click)="login()">
+    <picture class="shrink-0 mr-2">
+      <source type="image/jxl" srcset="favicon.jxl"/>
+      <img src="favicon.webp" width="24" height="24" alt="FurrifyAuth" class="h-6 w-auto" />
+    </picture>
     {{ 'auth.login.continueWithPurifyAuth' | translate }}
   </button>
 </div>

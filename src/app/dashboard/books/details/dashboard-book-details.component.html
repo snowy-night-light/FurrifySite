@@ -1,0 +1,554 @@
+@if (book(); as b) {
+    <div class="w-full flex flex-col gap-6 pb-12">
+        <div class="-mb-2">
+            <button class="btn btn-ghost px-2 text-base-content/70 hover:text-base-content text-base font-semibold" routerLink="../" queryParamsHandling="preserve">
+                <i class="bi bi-arrow-left text-xl"></i> {{ 'app.dashboard.books.details.backToBooks' | translate }}
+            </button>
+        </div>
+        <div class="card bg-base-100 shadow-sm border border-base-200 overflow-visible">
+            <div class="flex flex-col md:flex-row">
+                <div class="w-full md:w-64 md:min-w-[16rem] h-64 md:h-auto bg-base-300 flex items-center justify-center text-base-content/20 rounded-t-2xl md:rounded-l-2xl md:rounded-tr-none shrink-0 overflow-hidden relative group cursor-pointer"
+                     (click)="coverModal.openModal()">
+                    @if (coverUri()) {
+                        <img [ngSrc]="coverUri()!" fill="" alt="Cover" class="object-cover group-hover:opacity-80 transition-opacity" />
+                    } @else {
+                        <i class="bi bi-image text-6xl"></i>
+                    }
+
+                    <div class="absolute top-2 right-2 flex flex-col gap-1 items-end">
+                        @switch (b.status) {
+                            @case ('COMPLETED') {
+                                <span class="badge badge-success font-bold uppercase text-[10px] p-2.5 shadow-md">{{ 'app.dashboard.books.details.completed' | translate }}</span>
+                            }
+                            @case ('IN_PROGRESS') {
+                                <span class="badge badge-warning font-bold uppercase text-[10px] p-2.5 shadow-md">{{ 'app.dashboard.books.details.inProgress' | translate }}</span>
+                            }
+                            @case ('ON_HOLD') {
+                                <span class="badge font-bold uppercase text-[10px] p-2.5 bg-orange-500 text-white border-none shadow-md">{{ 'app.dashboard.books.details.onHold' | translate }}</span>
+                            }
+                            @case ('CANCELED') {
+                                <span class="badge badge-error font-bold uppercase text-[10px] p-2.5 shadow-md">{{ 'app.dashboard.books.details.cancelled' | translate }}</span>
+                            }
+                            @default {
+                                <span class="badge badge-ghost font-bold uppercase text-[10px] p-2.5 shadow-md">{{ 'app.dashboard.books.details.unknown' | translate }}</span>
+                            }
+                        }
+                    </div>
+                </div>
+
+                <div class="card-body p-4 sm:p-6 md:p-8 flex flex-col justify-between min-w-0">
+                    <div>
+                        <div class="flex flex-col xl:flex-row justify-between items-start gap-4 mb-6 xl:mb-2">
+                            <h1 class="text-2xl sm:text-3xl font-bold flex flex-wrap items-center gap-3 break-words [overflow-wrap:anywhere] min-w-0">
+                                {{ b.title }}
+                                @switch (b.rating) {
+                                    @case ('SAFE') {
+                                        <span class="badge badge-success shadow-sm font-bold w-7 h-7 p-0 text-sm" [title]="'app.dashboard.books.details.safe' | translate">S</span>
+                                    }
+                                    @case ('TEEN') {
+                                        <span class="badge badge-warning shadow-sm font-bold w-7 h-7 p-0 text-sm" [title]="'app.dashboard.books.details.teen' | translate">T</span>
+                                    }
+                                    @case ('MATURE') {
+                                        <span class="badge shadow-sm font-bold w-7 h-7 p-0 text-sm bg-orange-500 text-white border-none" [title]="'app.dashboard.books.details.mature' | translate">M</span>
+                                    }
+                                    @case ('EXPLICIT') {
+                                        <span class="badge badge-error shadow-sm font-bold w-7 h-7 p-0 text-sm" [title]="'app.dashboard.books.details.explicit' | translate">E</span>
+                                    }
+                                }
+                            </h1>
+                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                @switch (fileGenerationState()) {
+                                    @case ('generating') {
+                                        <div class="btn btn-ghost btn-disabled sm:m-1 gap-2 text-base-content/60 font-semibold shrink-0">
+                                            <span class="loading loading-spinner loading-sm"></span> {{ 'app.dashboard.books.details.generatingFiles' | translate }}
+                                        </div>
+                                    }
+                                    @case ('queued') {
+                                        <div class="btn btn-ghost btn-disabled sm:m-1 gap-2 text-base-content/60 font-semibold shrink-0"
+                                             [attr.title]="queuedStartAt() ? (queuedStartAt() | date:'medium') : null">
+                                            <i class="bi bi-hourglass-split text-lg"></i> {{ 'app.dashboard.books.details.filesQueued' | translate }}
+                                        </div>
+                                    }
+                                    @case ('failed') {
+                                        <div class="btn btn-ghost btn-disabled sm:m-1 gap-2 text-error font-semibold shrink-0">
+                                            <i class="bi bi-exclamation-triangle-fill text-lg"></i> {{ 'app.dashboard.books.details.generationFailed' | translate }}
+                                        </div>
+                                    }
+                                }
+
+                                <button class="edit-book-btn btn btn-ghost sm:m-1 shrink-0" (click)="openEditBookModal()">
+                                    <i class="bi bi-pencil-square"></i> {{ 'app.dashboard.books.editor.edit' | translate }}
+                                </button>
+
+                                @if (bookFormats().length > 0) {
+                                    <div class="dropdown sm:dropdown-end">
+                                        <div tabindex="0" role="button" class="btn btn-primary sm:m-1 shrink-0"><i class="bi bi-download"></i> {{ 'app.dashboard.books.details.download' | translate }}</div>
+                                        <ul tabindex="0" class="dropdown-content z-1 menu p-2 shadow-2xl bg-base-200 rounded-box w-52 border-2 border-base-300">
+                                            @for (format of bookFormats(); track format.key) {
+                                                <li>
+                                                    <a (click)="downloadFormat(format.key, format.value)">
+                                                        @if (isDownloadingFormat() === format.key) {
+                                                            <span class="loading loading-spinner loading-sm text-primary"></span>
+                                                        } @else {
+                                                            <i [class]="getFormatIcon(format.key) + ' text-lg'"></i> {{ format.key | uppercase }}
+                                                        }
+                                                    </a>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-4 text-sm font-semibold text-base-content/70 mb-4">
+                            @if (primaryNickname(b.artists?.[0]); as authorName) {
+                                <a [routerLink]="['../']" [queryParams]="{query: '@' + authorName}" class="hover:text-primary transition-colors">
+                                    <span class="flex items-center gap-1.5"><i class="bi bi-person-fill"></i> {{ authorName }}</span>
+                                </a>
+                            } @else {
+                                <span class="flex items-center gap-1.5"><i class="bi bi-person-fill"></i> {{ 'app.dashboard.books.details.unknownAuthor' | translate }}</span>
+                            }
+                            <span class="opacity-50">•</span>
+                            <span class="flex items-center gap-1.5"><i class="bi bi-file-text-fill"></i> {{ b.totalWordCount | number }} {{ 'app.dashboard.books.details.words' | translate }}</span>
+                            <span class="opacity-50">•</span>
+                            <span class="flex items-center gap-1.5"><i class="bi bi-eye-fill"></i> {{ b.views | number }} {{ 'app.dashboard.books.details.views' | translate }}</span>
+
+                            @if (b.library?.likesEnabled || b.library?.dislikesEnabled) {
+                                <span class="opacity-50">•</span>
+                                <span class="flex items-center gap-4">
+                                    @if (b.library?.likesEnabled) {
+                                        <span class="flex items-center gap-1.5 text-success"><i class="bi bi-hand-thumbs-up-fill"></i> {{ b.likes | number }}</span>
+                                    }
+                                    @if (b.library?.dislikesEnabled) {
+                                        <span class="flex items-center gap-1.5 text-error"><i class="bi bi-hand-thumbs-down-fill"></i> {{ b.dislikes | number }}</span>
+                                    }
+                                </span>
+                            }
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 mb-6">
+                            @for (tag of b.tags; track tag.id) {
+                                <a [routerLink]="['../']" [queryParams]="{query: '#' + tag.name}" class="max-w-full inline-flex">
+                                    <span class="badge border-none font-semibold hover:underline hover:-translate-y-0.5 transition-all max-w-xs"
+                                          [title]="tag.name"
+                                          [style.background-color]="tag.category?.hexColor"
+                                          [style.color]="getContrastColor(tag.category?.hexColor)">
+                                        <span class="truncate min-w-0">{{ tag.name }}</span>
+                                    </span>
+                                </a>
+                            }
+                        </div>
+
+                        <div class="prose prose-sm max-w-none prose-p:my-1 break-words [overflow-wrap:anywhere]" [innerHTML]="b.descriptionHtml"></div>
+
+                        @if (b.sources && b.sources.length > 0) {
+                            <div class="mt-6 flex flex-wrap gap-3">
+                                @for (source of b.sources; track source.id) {
+                                    @if ($any(source.data)?.url; as url) {
+                                        <a [href]="url" target="_blank" rel="noopener noreferrer" class="btn bg-base-200 hover:bg-base-300 border-none shadow-sm flex gap-2 text-base p-2 h-auto min-h-0">
+                                            <img [src]="'https://www.google.com/s2/favicons?domain=' + url + '&sz=128'" alt="Source icon" class="w-6 h-6 object-contain rounded-sm bg-white"
+                                                 #img (error)="img.hidden = true; fallback.hidden = false">
+                                            <div #fallback hidden class="flex items-center gap-2 px-2">
+                                                <i class="bi bi-question-square text-xl opacity-50"></i>
+                                                <span class="font-bold capitalize">{{ source.strategy || 'Source' }}</span>
+                                            </div>
+                                        </a>
+                                    } @else {
+                                        <div class="btn bg-base-200 border-none shadow-sm flex gap-2 text-base p-2 h-auto min-h-0 cursor-default">
+                                            <div class="flex items-center gap-2 px-2">
+                                                <i class="bi bi-question-square text-xl opacity-50"></i>
+                                                <span class="font-bold capitalize">{{ source.strategy || 'Source' }}</span>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                            </div>
+                        }
+
+                        <!-- Dates -->
+                        @if (b.publishDate || b.createdAt || b.modifiedAt || b.externalUpdatedAt) {
+                            <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                @if (b.publishDate) {
+                                    <div class="flex flex-col gap-0.5 bg-base-200/60 rounded-xl px-3 py-2.5">
+                                        <span class="text-[10px] font-semibold uppercase tracking-wider text-base-content/40">{{ 'app.dashboard.books.details.published' | translate }}</span>
+                                        <span class="text-sm font-medium" [title]="b.publishDate | date:'medium'">{{ b.publishDate | date:'mediumDate' }}</span>
+                                    </div>
+                                }
+                                @if (b.externalUpdatedAt) {
+                                    <div class="flex flex-col gap-0.5 bg-base-200/60 rounded-xl px-3 py-2.5">
+                                        <span class="text-[10px] font-semibold uppercase tracking-wider text-base-content/40">{{ 'app.dashboard.books.details.lastUpdated' | translate }}</span>
+                                        <span class="text-sm font-medium" [title]="b.externalUpdatedAt | date:'medium'">{{ b.externalUpdatedAt | date:'mediumDate' }}</span>
+                                    </div>
+                                }
+                                @if (b.createdAt) {
+                                    <div class="flex flex-col gap-0.5 bg-base-200/60 rounded-xl px-3 py-2.5">
+                                        <span class="text-[10px] font-semibold uppercase tracking-wider text-base-content/40">{{ 'app.dashboard.books.details.imported' | translate }}</span>
+                                        <span class="text-sm font-medium" [title]="b.createdAt | date:'medium'">{{ b.createdAt | date:'mediumDate' }}</span>
+                                    </div>
+                                }
+                                @if (b.modifiedAt) {
+                                    <div class="flex flex-col gap-0.5 bg-base-200/60 rounded-xl px-3 py-2.5">
+                                        <span class="text-[10px] font-semibold uppercase tracking-wider text-base-content/40">{{ 'app.dashboard.books.details.lastSynced' | translate }}</span>
+                                        <span class="text-sm font-medium" [title]="b.modifiedAt | date:'medium'">{{ b.modifiedAt | date:'mediumDate' }}</span>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        @if (isPrequelsLoading() || isSequelsLoading() || prequels().length > 0 || sequels().length > 0) {
+                            <div class="mt-8 flex flex-col xl:flex-row gap-6 w-full">
+                                <!-- Prequels Section -->
+                                @if (isPrequelsLoading()) {
+                                    <div class="flex-1 card bg-base-100 shadow-sm border border-base-200 p-6 flex items-center justify-center min-h-48 rounded-2xl">
+                                        <span class="loading loading-spinner text-primary"></span>
+                                    </div>
+                                } @else if (prequels().length === 1) {
+                                    @let p = prequels()[0];
+                                    <a [routerLink]="['../', p.id]" queryParamsHandling="preserve" class="flex-1 card bg-base-100 shadow-sm border border-base-200 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex-col sm:flex-row items-stretch rounded-2xl group">
+                                        <figure class="bg-base-300 relative overflow-hidden shrink-0 w-full sm:w-40 h-48 sm:h-auto rounded-t-2xl sm:rounded-l-2xl sm:rounded-tr-none">
+                                            @if (relatedCovers()[p.id!]) {
+                                                <img [ngSrc]="relatedCovers()[p.id!]" fill="" alt="Cover" class="object-cover group-hover:scale-105 transition-transform duration-300" />
+                                            } @else {
+                                                <div class="w-full h-full min-h-48 flex items-center justify-center text-base-content/30 bg-base-300 group-hover:scale-105 transition-transform duration-300">
+                                                    <i class="bi bi-book text-5xl"></i>
+                                                </div>
+                                            }
+                                            <div class="absolute top-2 left-2">
+                                                <span class="badge badge-neutral shadow-lg font-bold uppercase text-[10px] gap-1"><i class="bi bi-arrow-left"></i> {{ 'app.dashboard.books.details.prequel' | translate }}</span>
+                                            </div>
+                                        </figure>
+                                        <div class="card-body p-4 flex flex-col grow">
+                                            <h2 class="card-title text-base mb-1" [title]="p.title">{{ p.title }}</h2>
+                                            <div class="text-xs text-base-content/70 mb-4 grow line-clamp-3" [innerHTML]="p.shortDescriptionHtml"></div>
+                                            <div class="flex flex-wrap gap-1.5 mt-auto">
+                                                @for (tag of p.tags | slice:0:3; track tag.id) {
+                                                    <span class="badge badge-xs p-1.5 border-none font-semibold opacity-90 hover:underline hover:-translate-y-0.5 transition-all cursor-pointer max-w-28 sm:max-w-36"
+                                                          (click)="searchTag($event, tag)"
+                                                          [title]="tag.name"
+                                                          [style.background-color]="tag.category?.hexColor" [style.color]="getContrastColor(tag.category?.hexColor)">
+                                                        <span class="truncate min-w-0">{{ tag.name }}</span>
+                                                    </span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </a>
+                                } @else if (prequels().length > 1) {
+                                    <div (click)="openRelatedModal('prequels')" class="flex-1 card bg-base-100 shadow-sm border border-base-200 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex-col sm:flex-row items-stretch rounded-2xl group">
+                                        <figure class="bg-base-300 relative overflow-hidden shrink-0 w-full sm:w-40 h-48 sm:h-auto rounded-t-2xl sm:rounded-l-2xl sm:rounded-tr-none flex items-center justify-center">
+                                            @if (relatedCovers()[prequels()[0].id!]) {
+                                                <img [ngSrc]="relatedCovers()[prequels()[0].id!]" fill="" alt="Cover" class="object-cover opacity-75 group-hover:scale-105 transition-transform duration-300" />
+                                                <div class="absolute inset-0 bg-base-900/30 backdrop-blur-[1px] flex items-center justify-center">
+                                                    <span class="badge badge-neutral shadow-xl font-bold text-sm px-3 py-3 gap-1.5 border border-white/20">
+                                                        <i class="bi bi-collection-fill text-primary"></i> +{{ prequels().length }}
+                                                    </span>
+                                                </div>
+                                            } @else {
+                                                <div class="w-full h-full min-h-48 flex flex-col items-center justify-center text-base-content/40 bg-base-300 group-hover:scale-105 transition-transform duration-300 gap-1.5">
+                                                    <i class="bi bi-collection text-4xl text-primary"></i>
+                                                    <span class="font-bold text-xs uppercase tracking-wider">{{ prequels().length }} {{ 'app.dashboard.books.details.books' | translate }}</span>
+                                                </div>
+                                            }
+                                            <div class="absolute top-2 left-2">
+                                                <span class="badge badge-neutral shadow-lg font-bold uppercase text-[10px] gap-1"><i class="bi bi-arrow-left"></i> {{ 'app.dashboard.books.details.prequels' | translate }} ({{ prequels().length }})</span>
+                                            </div>
+                                        </figure>
+                                        <div class="card-body p-4 flex flex-col grow justify-between">
+                                            <div>
+                                                <div class="flex items-center justify-between gap-2 mb-1">
+                                                    <h2 class="card-title text-base">{{ prequels().length }} {{ 'app.dashboard.books.details.prequels' | translate }}</h2>
+                                                    <span class="badge badge-sm badge-ghost font-semibold">{{ 'app.dashboard.books.details.series' | translate }}</span>
+                                                </div>
+                                                <p class="text-xs text-base-content/70 line-clamp-2">
+                                                    {{ 'app.dashboard.books.details.thisBookHas' | translate }} {{ prequels().length }} {{ 'app.dashboard.books.details.exploreRelatedTitlePreSequels' | translate }}
+                                                </p>
+                                            </div>
+                                            <div class="pt-3 border-t border-base-200 flex items-center justify-between text-xs text-primary font-semibold group-hover:translate-x-1 transition-transform">
+                                                <span class="flex items-center gap-1.5"><i class="bi bi-collection"></i> {{ 'app.dashboard.books.details.viewAll' | translate }} {{ prequels().length }} {{ 'app.dashboard.books.details.prequels' | translate | lowercase }}</span>
+                                                <i class="bi bi-chevron-right"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+
+                                <!-- Sequels Section -->
+                                @if (isSequelsLoading()) {
+                                    <div class="flex-1 card bg-base-100 shadow-sm border border-base-200 p-6 flex items-center justify-center min-h-48 rounded-2xl">
+                                        <span class="loading loading-spinner text-primary"></span>
+                                    </div>
+                                } @else if (sequels().length === 1) {
+                                    @let s = sequels()[0];
+                                    <a [routerLink]="['../', s.id]" queryParamsHandling="preserve" class="flex-1 card bg-base-100 shadow-sm border border-base-200 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex-col sm:flex-row items-stretch rounded-2xl group">
+                                        <figure class="bg-base-300 relative overflow-hidden shrink-0 w-full sm:w-40 h-48 sm:h-auto rounded-t-2xl sm:rounded-l-2xl sm:rounded-tr-none">
+                                            @if (relatedCovers()[s.id!]) {
+                                                <img [ngSrc]="relatedCovers()[s.id!]" fill="" alt="Cover" class="object-cover group-hover:scale-105 transition-transform duration-300" />
+                                            } @else {
+                                                <div class="w-full h-full min-h-48 flex items-center justify-center text-base-content/30 bg-base-300 group-hover:scale-105 transition-transform duration-300">
+                                                    <i class="bi bi-book text-5xl"></i>
+                                                </div>
+                                            }
+                                            <div class="absolute top-2 left-2">
+                                                <span class="badge badge-neutral shadow-lg font-bold uppercase text-[10px] gap-1">{{ 'app.dashboard.books.details.sequel' | translate }} <i class="bi bi-arrow-right"></i></span>
+                                            </div>
+                                        </figure>
+                                        <div class="card-body p-4 flex flex-col grow">
+                                            <h2 class="card-title text-base mb-1" [title]="s.title">{{ s.title }}</h2>
+                                            <div class="text-xs text-base-content/70 mb-4 grow line-clamp-3" [innerHTML]="s.shortDescriptionHtml"></div>
+                                            <div class="flex flex-wrap gap-1.5 mt-auto">
+                                                @for (tag of s.tags | slice:0:3; track tag.id) {
+                                                    <span class="badge badge-xs p-1.5 border-none font-semibold opacity-90 hover:underline hover:-translate-y-0.5 transition-all cursor-pointer max-w-28 sm:max-w-36"
+                                                          (click)="searchTag($event, tag)"
+                                                          [title]="tag.name"
+                                                          [style.background-color]="tag.category?.hexColor" [style.color]="getContrastColor(tag.category?.hexColor)">
+                                                        <span class="truncate min-w-0">{{ tag.name }}</span>
+                                                    </span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </a>
+                                } @else if (sequels().length > 1) {
+                                    <div (click)="openRelatedModal('sequels')" class="flex-1 card bg-base-100 shadow-sm border border-base-200 hover:shadow-md hover:-translate-y-0.5 transition-all cursor-pointer flex-col sm:flex-row items-stretch rounded-2xl group">
+                                        <figure class="bg-base-300 relative overflow-hidden shrink-0 w-full sm:w-40 h-48 sm:h-auto rounded-t-2xl sm:rounded-l-2xl sm:rounded-tr-none flex items-center justify-center">
+                                            @if (relatedCovers()[sequels()[0].id!]) {
+                                                <img [ngSrc]="relatedCovers()[sequels()[0].id!]" fill="" alt="Cover" class="object-cover opacity-75 group-hover:scale-105 transition-transform duration-300" />
+                                                <div class="absolute inset-0 bg-base-900/30 backdrop-blur-[1px] flex items-center justify-center">
+                                                    <span class="badge badge-neutral shadow-xl font-bold text-sm px-3 py-3 gap-1.5 border border-white/20">
+                                                        <i class="bi bi-collection-fill text-primary"></i> +{{ sequels().length }}
+                                                    </span>
+                                                </div>
+                                            } @else {
+                                                <div class="w-full h-full min-h-48 flex flex-col items-center justify-center text-base-content/40 bg-base-300 group-hover:scale-105 transition-transform duration-300 gap-1.5">
+                                                    <i class="bi bi-collection text-4xl text-primary"></i>
+                                                    <span class="font-bold text-xs uppercase tracking-wider">{{ sequels().length }} {{ 'app.dashboard.books.details.books' | translate }}</span>
+                                                </div>
+                                            }
+                                            <div class="absolute top-2 left-2">
+                                                <span class="badge badge-neutral shadow-lg font-bold uppercase text-[10px] gap-1">{{ 'app.dashboard.books.details.sequels' | translate }} ({{ sequels().length }}) <i class="bi bi-arrow-right"></i></span>
+                                            </div>
+                                        </figure>
+                                        <div class="card-body p-4 flex flex-col grow justify-between">
+                                            <div>
+                                                <div class="flex items-center justify-between gap-2 mb-1">
+                                                    <h2 class="card-title text-base">{{ sequels().length }} {{ 'app.dashboard.books.details.sequels' | translate }}</h2>
+                                                    <span class="badge badge-sm badge-ghost font-semibold">{{ 'app.dashboard.books.details.series' | translate }}</span>
+                                                </div>
+                                                <p class="text-xs text-base-content/70 line-clamp-2">
+                                                    {{ 'app.dashboard.books.details.thisBookHas' | translate }} {{ sequels().length }} {{ 'app.dashboard.books.details.exploreRelatedTitleSequels' | translate }}
+                                                </p>
+                                            </div>
+                                            <div class="pt-3 border-t border-base-200 flex items-center justify-between text-xs text-primary font-semibold group-hover:translate-x-1 transition-transform">
+                                                <span class="flex items-center gap-1.5"><i class="bi bi-collection"></i> {{ 'app.dashboard.books.details.viewAll' | translate }} {{ sequels().length }} {{ 'app.dashboard.books.details.sequels' | translate | lowercase }}</span>
+                                                <i class="bi bi-chevron-right"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapters Section -->
+        <div>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h2 class="text-xl sm:text-2xl font-bold flex items-center gap-3">
+                    <i class="bi bi-list-ol text-primary"></i> {{ 'app.dashboard.books.details.chapters' | translate }}
+                    <span class="badge badge-neutral">{{ totalChapters() | number }}</span>
+                </h2>
+                <div class="flex items-center gap-2">
+                    <ui-refresh-button [isRefreshing]="isChaptersFetching()" (refresh)="refreshChapters()"></ui-refresh-button>
+                    <button class="add-chapter-btn btn btn-primary btn-sm font-bold" (click)="openCreateChapterModal()" [attr.aria-label]="'app.dashboard.books.editor.addChapter' | translate">
+                        <i class="bi bi-plus-lg"></i> <span class="hidden min-[400px]:inline">{{ 'app.dashboard.books.editor.addChapter' | translate }}</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-base-100 border border-base-200 rounded-2xl overflow-hidden shadow-sm relative">
+                @if (isChaptersFetching()) {
+                    <div class="absolute inset-0 z-10 flex items-center justify-center bg-base-100/50 backdrop-blur-sm">
+                        <span class="loading loading-spinner w-16 h-16 text-primary"></span>
+                    </div>
+                }
+
+                @if (chapters().length > 0) {
+                    <table class="table w-full max-sm:table-sm">
+                        <thead class="bg-base-200/50">
+                            <tr>
+                                <th>{{ 'app.dashboard.books.details.title' | translate }}</th>
+                                <th class="hidden sm:table-cell">{{ 'app.dashboard.books.details.published' | translate }}</th>
+                                <th class="text-right">{{ 'app.dashboard.books.details.words' | translate | titlecase }}</th>
+                                <th class="text-center hidden md:table-cell">{{ 'app.dashboard.books.details.versions' | translate }}</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (chapter of chapters(); track chapter.id) {
+                                <tr class="hover:bg-base-200/30 transition-colors cursor-pointer" [routerLink]="['chapters', chapter.id]">
+                                    <td class="font-semibold break-words [overflow-wrap:anywhere]">{{ chapter.title }}</td>
+                                    <td class="text-base-content/70 text-sm hidden sm:table-cell">{{ chapter.publishDate | date:'mediumDate' }}</td>
+                                    <td class="text-right text-base-content/70 font-mono text-sm">{{ chapter.currentNumberOfWords | number }}</td>
+                                    <td class="text-center hidden md:table-cell">
+                                        <span class="badge badge-sm badge-ghost">{{ chapter.versionsCount || 0 }}</span>
+                                    </td>
+                                    <td class="text-right whitespace-nowrap">
+                                        <button class="btn btn-ghost btn-sm btn-square" [title]="'app.dashboard.books.editor.editChapter' | translate"
+                                                (click)="openEditChapterModal($event, chapter)">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-ghost btn-sm max-sm:btn-square" [attr.aria-label]="'app.dashboard.books.details.read' | translate"><span class="hidden sm:inline">{{ 'app.dashboard.books.details.read' | translate }}</span> <i class="bi bi-chevron-right"></i></button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    @if (hiddenChapters() > 0) {
+                        <div class="px-4 py-3 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 border-t border-base-200 text-sm text-base-content/60 text-center">
+                            <span>
+                                <i class="bi bi-info-circle"></i>
+                                {{ 'app.dashboard.books.details.chaptersLimited' | translate:{ shown: (chapters().length | number), total: (totalChapters() | number) } }}
+                            </span>
+                            <button class="btn btn-outline btn-sm max-sm:w-full" (click)="loadMoreChapters()" [disabled]="isLoadingMoreChapters()">
+                                @if (isLoadingMoreChapters()) {
+                                    <span class="loading loading-spinner loading-xs"></span>
+                                } @else {
+                                    <i class="bi bi-chevron-double-down"></i>
+                                }
+                                {{ 'app.dashboard.books.details.loadMoreChapters' | translate:{ count: (nextChapterBatch() | number) } }}
+                            </button>
+                        </div>
+                    }
+                } @else {
+                    <div class="p-8 text-center text-base-content/50 flex flex-col items-center gap-3">
+                        <p>{{ 'app.dashboard.books.details.noChaptersAvailable' | translate }}</p>
+                        <button class="btn btn-outline btn-primary btn-sm" (click)="openCreateChapterModal()">
+                            <i class="bi bi-plus-lg"></i> {{ 'app.dashboard.books.editor.addFirstChapter' | translate }}
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+} @else {
+    <div class="w-full flex justify-center p-12">
+        <span class="loading loading-spinner w-14 h-14 text-primary"></span>
+    </div>
+}
+
+<!-- Full Screen Cover Modal -->
+<ui-modal-dialog #coverModal
+    (click)="coverModal.closeModal()"
+    [backdropClass]="'cover-modal bg-transparent transition-opacity duration-200'"
+    [boxClass]="'absolute inset-0 w-full h-full max-w-none max-h-none m-0 p-0 rounded-none bg-base-300/90 backdrop-blur-sm shadow-none overflow-hidden flex flex-col items-center justify-center focus:outline-none cursor-zoom-out [&+.modal-backdrop]:hidden'"
+    [showActions]="false">
+
+    <button (click)="coverModal.closeModal()" class="btn btn-circle btn-ghost text-white text-xl bg-black/10 hover:bg-black/30 shadow-sm border-none backdrop-blur-sm absolute top-4 right-4 sm:top-6 sm:right-6 z-[100]">
+        <i class="bi bi-x-lg"></i>
+    </button>
+
+    @if (fullCoverUri()) {
+        <div class="relative w-full h-full flex items-center justify-center">
+            <img [ngSrc]="fullCoverUri()!" fill="" alt="Cover Full" class="object-scale-down rounded-xl" />
+        </div>
+    } @else if (coverUri()) {
+        <div class="relative w-full h-full flex items-center justify-center">
+            <img [ngSrc]="coverUri()!" fill="" alt="Cover Full" class="object-scale-down rounded-xl" />
+        </div>
+    } @else {
+        <div class="w-64 h-96 bg-base-200 rounded-xl flex items-center justify-center text-base-content/20 shadow-2xl">
+            <i class="bi bi-image text-8xl"></i>
+        </div>
+    }
+</ui-modal-dialog>
+
+<!-- Related Books Modal (Multiple Prequels / Sequels) -->
+<ui-modal-dialog #relatedBooksModal
+    [showActions]="false"
+    [boxClass]="'modal-box max-w-2xl w-full p-6 max-h-[85vh] flex flex-col overflow-hidden focus:outline-none rounded-2xl'">
+
+    <div class="flex items-center justify-between pb-4 mb-3 border-b border-base-200">
+        <h3 class="text-xl font-bold flex items-center gap-2">
+            @if (activeRelatedType() === 'prequels') {
+                <i class="bi bi-arrow-left text-primary"></i> {{ 'app.dashboard.books.details.prequels' | translate }} ({{ prequels().length }})
+            } @else {
+                {{ 'app.dashboard.books.details.sequels' | translate }} ({{ sequels().length }}) <i class="bi bi-arrow-right text-primary"></i>
+            }
+        </h3>
+        <button (click)="relatedBooksModal.closeModal()" class="btn btn-sm btn-circle btn-ghost" aria-label="Close">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <div class="overflow-y-auto space-y-3 py-1 pr-1 max-h-[calc(85vh-140px)]">
+        @for (item of activeRelatedBooks(); track item.id) {
+            <a [routerLink]="['../', item.id]" (click)="relatedBooksModal.closeModal()" queryParamsHandling="preserve"
+               class="card card-side bg-base-100 hover:bg-base-200/80 border border-base-200 hover:border-base-300 shadow-sm hover:shadow-md transition-all p-3 rounded-2xl flex items-center gap-4 group cursor-pointer">
+                <figure class="relative w-20 h-28 rounded-xl overflow-hidden shrink-0 bg-base-300">
+                    @if (relatedCovers()[item.id!]) {
+                        <img [ngSrc]="relatedCovers()[item.id!]" fill="" alt="Cover" class="object-cover group-hover:scale-105 transition-transform duration-300" />
+                    } @else {
+                        <div class="w-full h-full flex items-center justify-center text-base-content/30">
+                            <i class="bi bi-book text-3xl"></i>
+                        </div>
+                    }
+                    @if (item.rating) {
+                        <div class="absolute top-1.5 left-1.5">
+                            @switch (item.rating) {
+                                @case ('SAFE') { <span class="badge badge-success badge-xs font-bold w-5 h-5 p-0" title="Safe">S</span> }
+                                @case ('TEEN') { <span class="badge badge-warning badge-xs font-bold w-5 h-5 p-0" title="Teen">T</span> }
+                                @case ('MATURE') { <span class="badge badge-xs font-bold w-5 h-5 p-0 bg-orange-500 text-white border-none" title="Mature">M</span> }
+                                @case ('EXPLICIT') { <span class="badge badge-error badge-xs font-bold w-5 h-5 p-0" title="Explicit">E</span> }
+                            }
+                        </div>
+                    }
+                </figure>
+                <div class="flex flex-col flex-1 min-w-0 py-0.5">
+                    <div class="flex items-center gap-2 mb-1 flex-wrap">
+                        <h4 class="font-bold text-base text-base-content truncate group-hover:text-primary transition-colors" [title]="item.title">
+                            {{ item.title }}
+                        </h4>
+                        @if (item.status) {
+                            <span [class]="['badge badge-xs font-bold uppercase text-[9px] p-1.5', statusBadgeClass(item.status)].join(' ')">
+                                {{ item.status | titlecase }}
+                            </span>
+                        }
+                    </div>
+                    @if (item.shortDescriptionHtml) {
+                        <div class="text-xs text-base-content/70 line-clamp-2 mb-2" [innerHTML]="item.shortDescriptionHtml"></div>
+                    }
+                    <div class="flex items-center gap-3 text-xs text-base-content/50 mt-auto flex-wrap">
+                        @if (item.chaptersCount) {
+                            <span class="flex items-center gap-1"><i class="bi bi-list-ol"></i> {{ item.chaptersCount }} {{ 'app.dashboard.books.details.chapters' | translate | lowercase }}</span>
+                        }
+                        @if (item.totalWordCount) {
+                            <span class="flex items-center gap-1"><i class="bi bi-file-text"></i> {{ item.totalWordCount | number }} {{ 'app.dashboard.books.details.words' | translate }}</span>
+                        }
+                        @if (item.publishDate) {
+                            <span class="flex items-center gap-1 ml-auto"><i class="bi bi-calendar"></i> {{ item.publishDate | date:'mediumDate' }}</span>
+                        }
+                    </div>
+                </div>
+                <div class="hidden sm:flex items-center pr-2 text-base-content/30 group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0">
+                    <i class="bi bi-chevron-right text-xl"></i>
+                </div>
+            </a>
+        }
+    </div>
+
+</ui-modal-dialog>
+
+<ui-modal-dialog #bookDialog
+    [titleKey]="'app.dashboard.books.editor.editBook'"
+    [component]="DashboardBookEdit"
+    [data]="bookDialogData()"
+    [boxClass]="'modal-box max-w-3xl w-11/12 focus:outline-none max-sm:w-full max-sm:max-w-none max-sm:h-dvh max-sm:max-h-dvh max-sm:rounded-none max-sm:p-4'"
+    class="edit-book-dialog"
+    [onSave]="onBookSave"></ui-modal-dialog>
+
+<ui-modal-dialog #chapterDialog
+    [titleKey]="chapterDialogData()?.data?.chapter?.id ? 'app.dashboard.books.editor.editChapter' : 'app.dashboard.books.editor.addChapter'"
+    [component]="DashboardChapterEdit"
+    [data]="chapterDialogData()"
+    class="edit-chapter-dialog"
+    [onSave]="onChapterSave"></ui-modal-dialog>

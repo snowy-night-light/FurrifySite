@@ -12,11 +12,10 @@ import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { BASE_PATH_ATTACHMENT, CLIENT_CONTEXT_TOKEN_ATTACHMENT } from "../tokens";
 import { HttpParamsBuilder } from "../utils/http-params-builder";
-import { Pageable, RequestOptions, PagedModelAttachmentFileDTO, CreateAttachmentFileRequest, AttachmentFileDTO, PatchAttachmentFileRequest } from "../models";
-import { PagedRestService } from "../../../base/paged-rest-service.interface";
+import { Pageable, RequestOptions, PagedModelAttachmentFileDTO, AttachmentFileDTO } from "../models";
 
 @Injectable({ providedIn: "root" })
-export class AttachmentFileV1RestControllerService implements PagedRestService<AttachmentFileDTO, CreateAttachmentFileRequest, PatchAttachmentFileRequest> {
+export class AttachmentFileV1RestControllerService {
     private readonly httpClient: HttpClient = inject(HttpClient);
     private readonly basePath: string = inject(BASE_PATH_ATTACHMENT);
     private readonly clientContextToken: HttpContextToken<string> = CLIENT_CONTEXT_TOKEN_ATTACHMENT;
@@ -26,16 +25,13 @@ export class AttachmentFileV1RestControllerService implements PagedRestService<A
         return context.set(this.clientContextToken, 'Attachment');
     }
 
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'body', options?: RequestOptions<'json'>): Observable<PagedModelAttachmentFileDTO>;
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<PagedModelAttachmentFileDTO>>;
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<PagedModelAttachmentFileDTO>>;
-    getAllPaged(pageable: Pageable, spec?: string, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    getAllPaged(pageable: Pageable, observe?: 'body', options?: RequestOptions<'json'>): Observable<PagedModelAttachmentFileDTO>;
+    getAllPaged(pageable: Pageable, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<PagedModelAttachmentFileDTO>>;
+    getAllPaged(pageable: Pageable, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<PagedModelAttachmentFileDTO>>;
+    getAllPaged(pageable: Pageable, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/v1/files`;
 
         let params = new HttpParams();
-        if (spec != null) {
-            params = HttpParamsBuilder.addToHttpParams(params, spec, 'spec');
-        }
         if (pageable != null) {
             params = HttpParamsBuilder.addToHttpParams(params, pageable, 'pageable');
         }
@@ -61,10 +57,10 @@ export class AttachmentFileV1RestControllerService implements PagedRestService<A
         });
     }
 
-    save(requestBody: CreateAttachmentFileRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<AttachmentFileDTO>;
-    save(requestBody: CreateAttachmentFileRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<AttachmentFileDTO>>;
-    save(requestBody: CreateAttachmentFileRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<AttachmentFileDTO>>;
-    save(requestBody: CreateAttachmentFileRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    saveWithUpload(fileName: string, file: Blob, observe?: 'body', options?: RequestOptions<'json'>): Observable<AttachmentFileDTO>;
+    saveWithUpload(fileName: string, file: Blob, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<AttachmentFileDTO>>;
+    saveWithUpload(fileName: string, file: Blob, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<AttachmentFileDTO>>;
+    saveWithUpload(fileName: string, file: Blob, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/v1/files`;
 
         let headers: HttpHeaders;
@@ -77,13 +73,19 @@ export class AttachmentFileV1RestControllerService implements PagedRestService<A
         if (!headers.has('Accept')) {
             headers = headers.set('Accept', 'application/json');
         }
-        // Set Content-Type for JSON requests if not already set
-        if (!headers.has('Content-Type')) {
-            headers = headers.set('Content-Type', 'application/json');
+        // Remove Content-Type for multipart (browser will set it with boundary)
+        headers = headers.delete('Content-Type');
+
+        const formData = new FormData();
+        if (fileName !== undefined) {
+            formData.append('fileName', String(fileName));
+        }
+        if (file !== undefined) {
+            formData.append('file', file);
         }
 
         return this.httpClient.request('post', url, {
-            body: requestBody,
+            body: formData,
             observe,
             headers,
             reportProgress: options?.reportProgress,
@@ -118,10 +120,10 @@ export class AttachmentFileV1RestControllerService implements PagedRestService<A
         });
     }
 
-    patch(id: string, requestBody: PatchAttachmentFileRequest, observe?: 'body', options?: RequestOptions<'json'>): Observable<AttachmentFileDTO>;
-    patch(id: string, requestBody: PatchAttachmentFileRequest, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<AttachmentFileDTO>>;
-    patch(id: string, requestBody: PatchAttachmentFileRequest, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<AttachmentFileDTO>>;
-    patch(id: string, requestBody: PatchAttachmentFileRequest, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+    patchWithUpload(id: string, fileName?: string, file?: Blob, observe?: 'body', options?: RequestOptions<'json'>): Observable<AttachmentFileDTO>;
+    patchWithUpload(id: string, fileName?: string, file?: Blob, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<AttachmentFileDTO>>;
+    patchWithUpload(id: string, fileName?: string, file?: Blob, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<AttachmentFileDTO>>;
+    patchWithUpload(id: string, fileName?: string, file?: Blob, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
         const url = `${this.basePath}/v1/files/${id}`;
 
         let headers: HttpHeaders;
@@ -134,13 +136,19 @@ export class AttachmentFileV1RestControllerService implements PagedRestService<A
         if (!headers.has('Accept')) {
             headers = headers.set('Accept', 'application/json');
         }
-        // Set Content-Type for JSON requests if not already set
-        if (!headers.has('Content-Type')) {
-            headers = headers.set('Content-Type', 'application/json');
+        // Remove Content-Type for multipart (browser will set it with boundary)
+        headers = headers.delete('Content-Type');
+
+        const formData = new FormData();
+        if (fileName !== undefined) {
+            formData.append('fileName', String(fileName));
+        }
+        if (file !== undefined) {
+            formData.append('file', file);
         }
 
         return this.httpClient.request('patch', url, {
-            body: requestBody,
+            body: formData,
             observe,
             headers,
             reportProgress: options?.reportProgress,
@@ -160,6 +168,32 @@ export class AttachmentFileV1RestControllerService implements PagedRestService<A
             headers = options.headers;
         } else {
             headers = new HttpHeaders(options?.headers);
+        }
+
+        return this.httpClient.request('delete', url, {
+            observe,
+            headers,
+            reportProgress: options?.reportProgress,
+            withCredentials: options?.withCredentials,
+            context: this.createContextWithClientId(options?.context)
+        });
+    }
+
+    deleteBulk(requestBody: Array<string>, observe?: 'body', options?: RequestOptions<'json'>): Observable<any>;
+    deleteBulk(requestBody: Array<string>, observe?: 'response', options?: RequestOptions<'json'>): Observable<HttpResponse<any>>;
+    deleteBulk(requestBody: Array<string>, observe?: 'events', options?: RequestOptions<'json'>): Observable<HttpEvent<any>>;
+    deleteBulk(requestBody: Array<string>, observe?: 'body' | 'events' | 'response', options?: RequestOptions<'arraybuffer' | 'blob' | 'json' | 'text'>): Observable<any> {
+        const url = `${this.basePath}/v1/files/bulk`;
+
+        let headers: HttpHeaders;
+        if (options?.headers instanceof HttpHeaders) {
+            headers = options.headers;
+        } else {
+            headers = new HttpHeaders(options?.headers);
+        }
+        // Set Content-Type for JSON requests if not already set
+        if (!headers.has('Content-Type')) {
+            headers = headers.set('Content-Type', 'application/json');
         }
 
         return this.httpClient.request('delete', url, {

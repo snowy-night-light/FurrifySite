@@ -1,0 +1,131 @@
+<form class="flex flex-col gap-6 pt-2 pb-4">
+    <div class="flex flex-col sm:flex-row gap-6">
+        <!-- Cover -->
+        <div class="flex flex-col gap-2 sm:w-44 shrink-0">
+            <span class="label-text text-sm font-semibold ml-1">{{ 'app.dashboard.books.editor.cover' | translate }}</span>
+            <div class="relative w-full aspect-[2/3] max-w-28 sm:max-w-44 rounded-xl overflow-hidden bg-base-300 flex items-center justify-center text-base-content/20 border-2 border-base-200">
+                @if (coverPreviewUrl(); as preview) {
+                    <img [src]="preview" alt="" class="absolute inset-0 w-full h-full object-cover" />
+                    <span class="badge badge-primary badge-sm absolute top-2 left-2 shadow">{{ 'app.dashboard.books.editor.newCover' | translate }}</span>
+                    <button type="button" class="btn btn-xs btn-circle absolute top-2 right-2 shadow" (click)="clearNewCover()"
+                            [title]="'app.dashboard.books.editor.discardNewCover' | translate">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                } @else if (existingCoverUri$() | async; as existing) {
+                    @if (existing.thumbnailUri || existing.uri) {
+                        <img [src]="existing.thumbnailUri || existing.uri" alt="" class="absolute inset-0 w-full h-full object-cover" />
+                    } @else {
+                        <i class="bi bi-image text-5xl"></i>
+                    }
+                } @else {
+                    <i class="bi bi-image text-5xl"></i>
+                }
+            </div>
+            <ui-input-field [type]="'file'" accept="image/*" size="sm" (change)="onCoverSelected($event)"></ui-input-field>
+            @if (coverError(); as error) {
+                <span class="text-error text-xs ml-1">{{ error }}</span>
+            } @else {
+                <span class="text-base-content/50 text-xs ml-1">{{ 'app.dashboard.books.editor.coverHint' | translate }}</span>
+            }
+        </div>
+
+        <!-- Main info -->
+        <div class="flex flex-col gap-5 flex-1 min-w-0">
+            <ui-label [text]="'app.dashboard.books.editor.title' | translate" type="float">
+                <ui-input-field [type]="'text'" [formField]="bookForm.title" [placeholder]="'app.dashboard.books.editor.title' | translate"></ui-input-field>
+            </ui-label>
+
+            <ui-label [text]="'app.dashboard.books.editor.artists' | translate">
+                <ui-dynamic-multi-select-dropdown
+                    [formField]="bookForm.artistIds"
+                    [dataset]="artistsDataSet"
+                    [baseSpecification]="libraryOrGlobalSpec()"
+                    [searchGroup]="[{field: 'nicknames.nickname', valueType: 'string'}]"
+                    [mapDisplayItem]="mapArtist"
+                    [initialDisplayItems]="initialArtists()"
+                    [placeholder]="'app.dashboard.books.editor.searchArtists' | translate">
+                </ui-dynamic-multi-select-dropdown>
+            </ui-label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <ui-label [text]="'app.dashboard.books.editor.status' | translate">
+                    <ui-select [formField]="bookForm.status" [options]="statusOptions" [placeholder]="''"></ui-select>
+                </ui-label>
+                <ui-label [text]="'app.dashboard.books.editor.rating' | translate">
+                    <ui-select [formField]="bookForm.rating" [options]="ratingOptions" [placeholder]="''"></ui-select>
+                </ui-label>
+            </div>
+
+            <ui-label [text]="'app.dashboard.books.editor.publishDate' | translate">
+                <ui-input-field [type]="'datetime-local'" [formField]="bookForm.publishDate"></ui-input-field>
+            </ui-label>
+        </div>
+    </div>
+
+    <ui-label [text]="'app.dashboard.books.editor.tags' | translate">
+        <ui-dynamic-multi-select-dropdown
+            [formField]="bookForm.tagIds"
+            [dataset]="tagsDataSet"
+            [baseSpecification]="libraryOrGlobalSpec()"
+            [searchGroup]="[{field: 'name', valueType: 'string'}, {field: 'aliases.alias', valueType: 'string'}]"
+            [mapDisplayItem]="mapTag"
+            [initialDisplayItems]="initialTags()"
+            [placeholder]="'app.dashboard.books.editor.searchTags' | translate">
+        </ui-dynamic-multi-select-dropdown>
+    </ui-label>
+
+    <ui-label [text]="'app.dashboard.books.editor.shortDescription' | translate">
+        <ui-html-editor [formField]="bookForm.shortDescriptionHtml" [minHeight]="4" [headings]="false"></ui-html-editor>
+    </ui-label>
+
+    <ui-label [text]="'app.dashboard.books.editor.description' | translate">
+        <ui-html-editor [formField]="bookForm.descriptionHtml" [minHeight]="10"></ui-html-editor>
+    </ui-label>
+
+    <div class="collapse collapse-arrow bg-base-200/50 border border-base-200 rounded-xl overflow-visible">
+        <input type="checkbox" />
+        <div class="collapse-title font-semibold">{{ 'app.dashboard.books.editor.moreOptions' | translate }}</div>
+        <div class="collapse-content flex flex-col gap-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <ui-label [text]="'app.dashboard.books.editor.prequels' | translate">
+                    <ui-dynamic-multi-select-dropdown
+                        [formField]="bookForm.prequelIds"
+                        [dataset]="prequelsDataSet"
+                        [baseSpecification]="relatedBooksSpec()"
+                        [searchGroup]="[{field: 'title', valueType: 'string'}]"
+                        [mapDisplayItem]="mapBook"
+                        [initialDisplayItems]="initialPrequels()"
+                        [placeholder]="'app.dashboard.books.editor.searchBooks' | translate">
+                    </ui-dynamic-multi-select-dropdown>
+                </ui-label>
+                <ui-label [text]="'app.dashboard.books.editor.sequels' | translate">
+                    <ui-dynamic-multi-select-dropdown
+                        [formField]="bookForm.sequelIds"
+                        [dataset]="sequelsDataSet"
+                        [baseSpecification]="relatedBooksSpec()"
+                        [searchGroup]="[{field: 'title', valueType: 'string'}]"
+                        [mapDisplayItem]="mapBook"
+                        [initialDisplayItems]="initialSequels()"
+                        [placeholder]="'app.dashboard.books.editor.searchBooks' | translate">
+                    </ui-dynamic-multi-select-dropdown>
+                </ui-label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <ui-label [text]="'app.dashboard.books.editor.views' | translate">
+                    <ui-input-field [type]="'number'" [formField]="bookForm.views"></ui-input-field>
+                </ui-label>
+                <ui-label [text]="'app.dashboard.books.editor.likes' | translate">
+                    <ui-input-field [type]="'number'" [formField]="bookForm.likes"></ui-input-field>
+                </ui-label>
+                <ui-label [text]="'app.dashboard.books.editor.dislikes' | translate">
+                    <ui-input-field [type]="'number'" [formField]="bookForm.dislikes"></ui-input-field>
+                </ui-label>
+            </div>
+
+            <ui-label [text]="'app.dashboard.books.editor.externalId' | translate">
+                <ui-input-field [type]="'text'" [formField]="bookForm.externalId"></ui-input-field>
+            </ui-label>
+        </div>
+    </div>
+</form>

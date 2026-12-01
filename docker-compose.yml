@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  furrify-site:
+    container_name: furrify-site
+    image: furrify-site:latest
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    # Runtime configuration, written into env.js when the container starts. Replace the example values.
+    environment:
+      FURRIFY_GATEWAY_URL: https://gateway.example.com
+      FURRIFY_CDN_URL: https://cdn.example.com
+      FURRIFY_KEYCLOAK_URL: https://keycloak.example.com
+      FURRIFY_KEYCLOAK_REALM: my-realm
+      FURRIFY_KEYCLOAK_CLIENT_ID: my-client

@@ -1,11 +1,11 @@
-<div class="flex flex-col lg:flex-row h-[calc(100vh-65px)] w-full overflow-hidden relative">
-    <ui-sidebar [items]="sidebarItems()" 
-                [showRefreshBtn]="true" 
-                [isRefreshing]="areLibrariesFetching()" 
-                (refresh)="fetchLibraries()" 
-                class="block w-full lg:w-64 lg:h-full shrink-0 z-20"></ui-sidebar>
+<div class="flex flex-col lg:flex-row min-h-[calc(100vh-64px)] w-full relative">
+    <ui-sidebar [items]="sidebarItems()"
+                [showRefreshBtn]="true"
+                [isRefreshing]="areLibrariesFetching()"
+                (refresh)="fetchLibraries()"
+                class="block w-full lg:w-64 shrink-0 z-30 sticky top-16 h-[72px] overflow-visible self-start lg:h-[calc(100vh-64px)] lg:overflow-y-auto"></ui-sidebar>
 
-    <main class="flex-1 p-6 space-y-6 overflow-y-auto bg-base-200">
+    <main class="flex-1 p-4 sm:p-6 space-y-6 bg-base-200 w-full min-w-0 overflow-hidden relative z-0">
         <router-outlet></router-outlet>
     </main>
 </div>
