@@ -18,7 +18,8 @@ const DAY_MS = 24 * HOUR_MS;
     selector: 'app-worker-tasks-dropdown',
     standalone: true,
     imports: [RefreshButtonComponent, DatePipe, DecimalPipe, RouterLink, NgTemplateOutlet, TranslatePipe],
-    templateUrl: './worker-tasks-dropdown.component.html'
+    templateUrl: './worker-tasks-dropdown.component.html',
+    host: {class: 'block'}
 })
 export class WorkerTasksDropdownComponent implements OnInit, AfterViewInit, OnDestroy {
     readonly workerTasksService = inject(WorkerTasksService);

@@ -14,7 +14,7 @@ import {environment} from '../environments/environment';
 import {provideStorageClient} from '../openapi/generated/storage';
 import {provideAttachmentClient} from '../openapi/generated/attachment';
 import {provideWorkerClient} from '../openapi/generated/worker';
-import {appInterceptors, multipartFormDataInterceptor, provideBearerTokenConfig} from './app.interceptors';
+import {appInterceptors, isCypress, multipartFormDataInterceptor, provideBearerTokenConfig} from './app.interceptors';
 import {provideUploadClient} from '../store/common/upload';
 
 export const appConfig: ApplicationConfig = {
@@ -41,7 +41,9 @@ export const appConfig: ApplicationConfig = {
                 realm: environment.keycloakRealm,
                 clientId: environment.keycloakClientId
             },
-            initOptions: {
+            // Under Cypress the session is mocked (see AuthService), so skip the silent check-sso: it would make
+            // every test wait on a real Keycloak. Init still runs, so the login button can redirect to Keycloak.
+            initOptions: isCypress ? {checkLoginIframe: false} : {
                 onLoad: 'check-sso',
                 silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
                 // The session-check iframe is loaded before the login callback is processed and has no timeout,

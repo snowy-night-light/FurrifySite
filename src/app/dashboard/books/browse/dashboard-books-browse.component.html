@@ -9,11 +9,11 @@
                 <i class="bi bi-plus-lg"></i> <span class="hidden min-[400px]:inline">{{ 'app.dashboard.books.editor.addBook' | translate }}</span>
             </button>
             <div class="dropdown dropdown-end">
-                <div tabindex="0" role="button" class="btn btn-ghost btn-circle">
+                <div tabindex="0" role="button" class="book-actions-menu btn btn-ghost btn-circle">
                     <i class="bi bi-three-dots-vertical text-xl"></i>
                 </div>
                 <ul tabindex="0" class="dropdown-content z-20 menu p-2 shadow-xl border border-base-200 bg-base-100 rounded-box w-52">
-                    <li><a (click)="openImportModal()"><i class="bi bi-cloud-arrow-up text-lg"></i> {{ 'app.dashboard.books.browse.importBooks' | translate }}</a></li>
+                    <li><a class="import-books-btn" (click)="openImportModal()"><i class="bi bi-cloud-arrow-up text-lg"></i> {{ 'app.dashboard.books.browse.importBooks' | translate }}</a></li>
                 </ul>
             </div>
         </div>
@@ -27,12 +27,12 @@
 
         <div class="flex items-center gap-4">
             <div class="flex items-center bg-base-100 rounded-lg p-0.5 border border-base-200 shadow-sm gap-0.5">
-                <button class="btn btn-sm btn-ghost border-none shadow-none no-animation rounded-md hover:bg-base-200"
+                <button class="view-grid-btn btn btn-sm btn-ghost border-none shadow-none no-animation rounded-md hover:bg-base-200"
                         [class.bg-base-200]="displayMode() === 'grid'" [class.text-white]="displayMode() === 'grid'"
                         [class.opacity-50]="displayMode() !== 'grid'" (click)="onViewChanged('grid')" [title]="'app.dashboard.books.browse.gridView' | translate">
                     <i class="bi bi-grid-fill text-lg"></i>
                 </button>
-                <button class="btn btn-sm btn-ghost border-none shadow-none no-animation rounded-md hover:bg-base-200"
+                <button class="view-list-btn btn btn-sm btn-ghost border-none shadow-none no-animation rounded-md hover:bg-base-200"
                         [class.bg-base-200]="displayMode() === 'list'" [class.text-white]="displayMode() === 'list'"
                         [class.opacity-50]="displayMode() !== 'list'" (click)="onViewChanged('list')" [title]="'app.dashboard.books.browse.listView' | translate">
                     <i class="bi bi-list-ul text-lg"></i>
@@ -41,13 +41,13 @@
 
             <div class="flex items-center gap-2">
                 <span class="text-sm font-semibold opacity-70">{{ 'app.dashboard.books.browse.sortBy' | translate }}:</span>
-                <select class="select select-bordered select-sm" [value]="currentSort()"
+                <select class="sort-select select select-bordered select-sm" [value]="currentSort()"
                         (change)="onSortChanged($event)">
                     <option value="newest">{{ 'app.dashboard.books.browse.date' | translate }}</option>
                     <option value="views">{{ 'app.dashboard.books.browse.mostViewed' | translate }}</option>
                     <option value="rating">{{ 'app.dashboard.books.browse.highestRated' | translate }}</option>
                 </select>
-                <button class="btn btn-sm btn-ghost border border-base-200" (click)="toggleSortDirection()"
+                <button class="sort-direction-btn btn btn-sm btn-ghost border border-base-200" (click)="toggleSortDirection()"
                         [title]="currentSortDir() === 'desc' ? 'Descending' : 'Ascending'">
                     <i class="bi text-lg" [class.bi-sort-down]="currentSortDir() === 'desc'"
                        [class.bi-sort-up]="currentSortDir() === 'asc'"></i>
@@ -67,7 +67,7 @@
             [class]="displayMode() === 'grid' ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6' : 'flex flex-col gap-4'">
             @for (book of booksData()?.content || []; track book.id) {
                 <a [routerLink]="[book.id]" queryParamsHandling="preserve"
-                   class="card bg-base-100 shadow-sm border border-base-200 hover:shadow-md hover:-translate-y-0.5 hover:z-10 focus-within:z-10 transition-all cursor-pointer flex group rounded-2xl"
+                   class="book-card card bg-base-100 shadow-sm border border-base-200 hover:shadow-md hover:-translate-y-0.5 hover:z-10 focus-within:z-10 transition-all cursor-pointer flex group rounded-2xl"
                    [class]="displayMode() === 'grid' ? 'flex-col h-full' : 'flex-col sm:flex-row items-stretch'">
 
                     <figure class="bg-base-300 relative overflow-hidden shrink-0"
@@ -120,7 +120,7 @@
 
                         @let authorName = primaryNickname(book.artists?.[0]);
                         <div
-                            class="flex items-center gap-1.5 text-sm font-semibold text-base-content/70 mb-2 hover:text-primary transition-colors truncate w-fit"
+                            class="book-author flex items-center gap-1.5 text-sm font-semibold text-base-content/70 mb-2 hover:text-primary transition-colors truncate w-fit"
                             [class.cursor-pointer]="authorName"
                             (click)="searchAuthor($event, book)">
                             <i class="bi bi-person-fill"></i> {{ authorName || ('app.dashboard.books.details.unknownAuthor' | translate) }}

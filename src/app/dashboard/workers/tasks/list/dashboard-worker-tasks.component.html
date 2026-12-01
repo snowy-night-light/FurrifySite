@@ -5,19 +5,19 @@
             <p class="text-base-content/60 sm:text-lg mt-1">{{ 'app.workers.tasks.list.viewAndManage' | translate }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-3 sm:gap-4">
-            <ui-select class="w-full sm:w-48" size="md" [options]="sourceFilters()" [value]="sourceFilter()" (valueChange)="setSourceFilter($event)">
+            <ui-select class="source-filter w-full sm:w-48" size="md" [options]="sourceFilters()" [value]="sourceFilter()" (valueChange)="setSourceFilter($event)">
             </ui-select>
 
             <div class="join w-full sm:w-auto">
-                <ui-select class="w-1/2 sm:w-48 join-item" size="md" [options]="sortFields()" [value]="sortField()" (valueChange)="setSortField($event)">
+                <ui-select class="sort-field-filter w-1/2 sm:w-48 join-item" size="md" [options]="sortFields()" [value]="sortField()" (valueChange)="setSortField($event)">
                 </ui-select>
-                <ui-select class="w-1/2 sm:w-48 join-item" size="md" [options]="sortDirections()" [value]="sortDirection()" (valueChange)="setSortDirection($event)">
+                <ui-select class="sort-direction-filter w-1/2 sm:w-48 join-item" size="md" [options]="sortDirections()" [value]="sortDirection()" (valueChange)="setSortDirection($event)">
                 </ui-select>
             </div>
 
-            <ui-select class="w-full sm:w-48" size="md" [options]="timeFilters()" [value]="timeFilter()" (valueChange)="setTimeFilter($event)">
+            <ui-select class="time-filter w-full sm:w-48" size="md" [options]="timeFilters()" [value]="timeFilter()" (valueChange)="setTimeFilter($event)">
             </ui-select>
-            <ui-select class="w-full sm:w-48" size="md" [options]="statusFilters()" [value]="statusFilter()" (valueChange)="setStatusFilter($event)">
+            <ui-select class="status-filter w-full sm:w-48" size="md" [options]="statusFilters()" [value]="statusFilter()" (valueChange)="setStatusFilter($event)">
             </ui-select>
             <ui-refresh-button title="Refresh tasks" [isRefreshing]="isRefreshing()" (refresh)="refresh()"></ui-refresh-button>
         </div>
@@ -38,7 +38,7 @@
                 <tbody>
                     @if (combinedTasks().length) {
                         @for (task of combinedTasks(); track task.id) {
-                            <tr class="hover:bg-base-200/50 transition-colors cursor-pointer" [routerLink]="task.source === 'plugin-import' ? ['/dashboard/workers/tasks/plugin/imports', task.id] : ['/dashboard/workers/tasks/book/files', task.id]">
+                            <tr class="task-row hover:bg-base-200/50 transition-colors cursor-pointer" [routerLink]="task.source === 'plugin-import' ? ['/dashboard/workers/tasks/plugin/imports', task.id] : ['/dashboard/workers/tasks/book/files', task.id]">
                                 <td>
                                     <div class="flex items-center gap-3">
                                         <i [class]="task.source === 'plugin-import' ? 'bi bi-cloud-arrow-up text-2xl text-primary' : 'bi bi-file-earmark-text text-2xl text-secondary'"></i>
@@ -80,7 +80,7 @@
                                 </td>
                                 <td>
                                     @if (isActive(task)) {
-                                        <button type="button" class="btn btn-ghost btn-circle text-error" [title]="'app.workers.tasks.list.cancelTasks' | translate"
+                                        <button type="button" class="cancel-task-btn btn btn-ghost btn-circle text-error" [title]="'app.workers.tasks.list.cancelTasks' | translate"
                                                 [disabled]="isCancelling(task)" (click)="cancel($event, task)">
                                             @if (isCancelling(task)) {
                                                 <span class="loading loading-spinner loading-md"></span>

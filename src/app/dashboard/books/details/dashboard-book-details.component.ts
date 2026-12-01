@@ -43,6 +43,7 @@ export class DashboardBookDetailsComponent implements OnInit, OnDestroy {
     totalChapters = signal(0);
     isChaptersFetching = signal(false);
     isLoadingMoreChapters = signal(false);
+    private loadedChapterPages = 0;
     private chaptersToken = 0;
 
     /** Chapters that exist but aren't loaded yet. */
@@ -367,6 +368,7 @@ export class DashboardBookDetailsComponent implements OnInit, OnDestroy {
                 const chapters = page.content ?? [];
                 this.chapters.set(chapters);
                 this.totalChapters.set(page.page?.totalElements ?? chapters.length);
+                this.loadedChapterPages = 1;
                 this.isChaptersFetching.set(false);
             },
             error: () => {
@@ -381,16 +383,18 @@ export class DashboardBookDetailsComponent implements OnInit, OnDestroy {
         if (!bookId || this.isLoadingMoreChapters() || this.hiddenChapters() === 0) return;
         const token = this.chaptersToken;
         const size = DashboardBookDetailsComponent.CHAPTER_PAGE_SIZE;
-        const nextPage = Math.floor(this.chapters().length / size);
+        const nextPage = this.loadedChapterPages;
         this.isLoadingMoreChapters.set(true);
 
         this.booksService.fetchChapterPage(bookId, nextPage, size).subscribe({
             next: page => {
                 if (token !== this.chaptersToken) return;
+                this.loadedChapterPages = nextPage + 1;
                 const loadedIds = new Set(this.chapters().map(c => c.id));
                 const added = (page.content ?? []).filter(c => !loadedIds.has(c.id));
                 this.chapters.update(chapters => [...chapters, ...added]);
-                this.totalChapters.set(page.page?.totalElements ?? this.totalChapters());
+                const total = page.page?.totalElements ?? this.totalChapters();
+                this.totalChapters.set((page.content ?? []).length ? total : this.chapters().length);
             },
             // Also runs when a refresh supersedes this request (it completes without a value).
             complete: () => {

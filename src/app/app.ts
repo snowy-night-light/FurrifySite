@@ -30,6 +30,7 @@ export class App {
             id: 'worker-tasks',
             ariaLabelKey: 'app.navbar.workerTasks.ariaLabel',
             iconClassList: ['bi', 'bi-server'],
+            buttonClass: 'worker-tasks-btn',
             dropdownTemplate,
             dropdownClass: '!fixed !left-2 !right-2 !top-[72px] !w-auto sm:!absolute sm:!left-auto sm:!right-0 sm:!top-full sm:!w-96 p-0 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.5)]',
             indicator: this.workerTasksService.hasActiveTasks()
