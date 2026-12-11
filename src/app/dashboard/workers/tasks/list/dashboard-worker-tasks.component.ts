@@ -20,7 +20,7 @@ import {CrudDataSet} from '../../../../../store/common/crud/crud-data-set';
 import {CrudDataSource} from '../../../../../store/common/crud/crud-data-source';
 import {EndpointDataSet} from '../../../../../store/common/endpoint/endpoint-data-set';
 import {EndpointDataSource} from '../../../../../store/common/endpoint/endpoint-data-source';
-import {SpecConnector, SpecGroup, SpecOperator, SpecCondition} from '../../../../../store/common/specification';
+import {EntitySpecification, SpecConnector, SpecGroup, SpecOperator} from '../../../../../store/common/specification';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {toTimestamp} from '../../../../../shared/util/date.util';
 
@@ -253,9 +253,16 @@ export class DashboardWorkerTasksComponent implements OnInit, OnDestroy {
             startTimeISO = new Date(now - offset).toISOString();
         }
 
-        const conditions: SpecCondition[] = [];
+        const conditions: EntitySpecification[] = [];
         if (startTimeISO) {
-            conditions.push({ field: 'createdAt', operator: SpecOperator.GREATER_EQUALS, value: startTimeISO });
+            conditions.push({
+                connector: SpecConnector.OR,
+                conditions: [
+                    { field: 'finishedAt', operator: SpecOperator.GREATER_EQUALS, value: startTimeISO },
+                    { field: 'status', operator: SpecOperator.EQUALS, value: WorkStatus.NOT_STARTED },
+                    { field: 'status', operator: SpecOperator.EQUALS, value: WorkStatus.IN_PROGRESS }
+                ]
+            });
         }
 
         const status = this.statusFilter();

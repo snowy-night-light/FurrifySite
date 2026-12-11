@@ -238,7 +238,7 @@ export class WorkerTasksService {
 
         const buildConditions = (baseConditions: SpecCondition[]): EntitySpecification[] => {
             if (startTimeISO) {
-                return [...baseConditions, { field: 'createdAt', operator: SpecOperator.GREATER_EQUALS, value: startTimeISO }];
+                return [...baseConditions, { field: 'finishedAt', operator: SpecOperator.GREATER_EQUALS, value: startTimeISO }];
             }
             return baseConditions;
         };

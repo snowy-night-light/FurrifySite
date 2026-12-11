@@ -23,14 +23,16 @@ describe('Dashboard worker tasks list', () => {
         cy.get('app-dashboard-worker-tasks').should('contain.text', '1 warning');
     });
 
-    it('only asks for recent tasks by default and for all of them when chosen', () => {
+    it('only asks for recently finished or still active tasks by default, and for all of them when chosen', () => {
         cy.get('@getImports').its('request.headers').should(headers => {
-            expect(decodeSpec(headers['furrify-spec'])).to.include('createdAt >=');
+            const spec = decodeSpec(headers['furrify-spec']);
+            expect(spec).to.include('finishedAt >=');
+            expect(spec).to.include('status = IN_PROGRESS');
         });
 
         cy.get('.time-filter select').select('all');
         cy.wait('@getImports').its('request.headers').should(headers => {
-            expect(decodeSpec(headers['furrify-spec'])).not.to.include('createdAt');
+            expect(decodeSpec(headers['furrify-spec'])).not.to.include('finishedAt');
         });
     });
 

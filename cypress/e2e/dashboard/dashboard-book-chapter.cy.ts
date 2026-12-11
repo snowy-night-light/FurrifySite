@@ -5,7 +5,7 @@ describe('Dashboard book chapter', () => {
     const OLD_VERSION_ID = 'v0000000-0000-4000-8000-000000000001';
     const NEW_VERSION_ID = 'v0000000-0000-4000-8000-000000000002';
     const versions = [
-        // Deliberately not in date order: the newest by content date must be shown first.
+        // Deliberately listed lowest first: the highest version number must be shown first.
         version({id: OLD_VERSION_ID, chapterVersion: 1, contentHtml: '<p>The quick brown fox jumps over the lazy dog.</p>', contentUpdatedAt: '2026-01-11T10:00:00Z'}),
         version({id: NEW_VERSION_ID, chapterVersion: 2, contentHtml: '<p>The quick red fox jumps over the sleepy dog.</p>', contentUpdatedAt: '2026-02-11T10:00:00Z'})
     ];
@@ -25,12 +25,12 @@ describe('Dashboard book chapter', () => {
         cy.login();
     });
 
-    it('loads the versions of this chapter, newest first', () => {
+    it('loads the versions of this chapter, highest version first', () => {
         visit();
 
         cy.get('@getVersions').should(record => {
             expect(decodeSpec(record.request.headers['furrify-spec'])).to.include(`chapter.id = ${CHAPTER_ID}`);
-            expect(record.request.url).to.include('sort=contentUpdatedAt,desc');
+            expect(record.request.url).to.include('sort=chapterVersion,desc');
         });
         cy.get('.chapter-content').should('contain.text', 'The quick red fox');
         cy.get('.version-select').should('have.value', NEW_VERSION_ID);

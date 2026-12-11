@@ -16,13 +16,9 @@ import { toDisplayHtml } from '../editors/content-media.util';
 import { diffVersionHtml } from './version-diff';
 import {toTimestamp} from '../../../../shared/util/date.util';
 
-/**
- * Newest first: by content update date, then version number, then creation date. Version numbers alone aren't
- * reliable, e.g. history imported from an older archive isn't necessarily numbered in chronological order.
- */
+/** Highest version number first (compared as numbers, so v10 comes before v9); creation date breaks ties. */
 function compareRecency(a: BookChapterVersionDTO, b: BookChapterVersionDTO): number {
-    return toTimestamp(b.contentUpdatedAt) - toTimestamp(a.contentUpdatedAt)
-        || (b.chapterVersion ?? 0) - (a.chapterVersion ?? 0)
+    return (b.chapterVersion ?? 0) - (a.chapterVersion ?? 0)
         || toTimestamp(b.createdAt) - toTimestamp(a.createdAt);
 }
 

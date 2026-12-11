@@ -525,7 +525,7 @@ export class DashboardBooksService {
         this.versionsDataSet.setPageable({
             ...this.versionsDataSet.getPageableSignal()(),
             // Newest content first, so the newest version is on the first page even for long histories.
-            sort: ['contentUpdatedAt,desc', 'chapterVersion,desc', 'id,asc']
+            sort: ['chapterVersion,desc', 'id,asc']
         });
 
         this.versionsDataSet.fetch().subscribe({
